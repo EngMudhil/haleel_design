@@ -5,38 +5,37 @@ app_description = "Custom design system and workspace for Haleel Technology"
 app_email = "princewehliye93@gmail.com"
 app_license = "mit"
 
-# Apps
-# ------------------
+# =========================================================
+# WEBSITE ASSETS (For the /home Launcher Page)
+# =========================================================
+# ONLY load the desk files for the app
 
-# required_apps = []
-
-# Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "haleel_design",
-# 		"logo": "/assets/haleel_design/logo.png",
-# 		"title": "Haleel Design",
-# 		"route": "/haleel_design",
-# 		"has_permission": "haleel_design.api.permission.has_app_permission"
-# 	}
-# ]
-
-# Includes in <head>
-# ------------------
-
-# include js, css files in header of desk.html
-app_include_css = [
-    "/assets/haleel_design/vendor/phosphor/regular/style.css",
-    "/assets/haleel_design/vendor/phosphor/fill/style.css",
-    "/assets/haleel_design/css/tailwind.bundle.css",
-    "/assets/haleel_design/css/haleel_design.css",
-    "/assets/haleel_design/css/haleel_launcher_home.css",
-]
 app_include_js = [
-    "/assets/haleel_design/js/haleel_icons.js",
-    "/assets/haleel_design/js/haleel_design.js",
-    "/assets/haleel_design/js/haleel_launcher_home.js",
+    "/assets/haleel_design/js/haleel_shell.js",
+    "/assets/haleel_design/js/haleel_launcher.js",
+    "/assets/haleel_design/js/haleel_navigation.js",
+    "/assets/haleel_design/js/haleel_navbar.js",
+    "/assets/haleel_design/js/haleel_desk.js",
 ]
+
+
+# Inject CSS to hide Frappe BEFORE it renders
+app_include_css = [
+    "/assets/haleel_design/css/tailwind.bundle.css",
+    "/assets/haleel_design/css/haleel_desk.css",
+    "/assets/haleel_design/css/haleel_theme.css",
+    "/assets/haleel_design/css/haleel_components.css",
+]
+
+# NO website includes needed because we don't use /home anymore
+web_include_css = []
+web_include_js = []
+
+# Force login to go straight to /app
+role_home_page = {
+    "System Manager": "desk",
+    "All": "desk"
+}
 
 # include js, css files in header of web template
 # web_include_css = "/assets/haleel_design/css/haleel_design.css"

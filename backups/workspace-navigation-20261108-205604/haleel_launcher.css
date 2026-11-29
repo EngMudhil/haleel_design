@@ -1,0 +1,310 @@
+body.hd-launcher-active .page-head {
+    display: none !important;
+}
+
+body.hd-launcher-active .layout-main-section {
+    padding: 0 !important;
+    border: 0 !important;
+    background: var(--bg-color);
+}
+
+.hd-launcher {
+    min-height: calc(100vh - 60px);
+    color: var(--text-color);
+    background: var(--bg-color);
+}
+
+.hd-launcher-header {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 5%;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--card-bg);
+}
+
+.hd-launcher-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--heading-color);
+    text-decoration: none !important;
+}
+
+.hd-launcher-brand-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    color: #fff;
+    background: #087f8c;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.hd-launcher-brand-name {
+    font-size: 17px;
+    font-weight: 750;
+    letter-spacing: 2px;
+}
+
+.hd-launcher-profile {
+    position: relative;
+}
+
+.hd-profile-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    color: var(--text-color);
+    background: var(--card-bg);
+}
+
+.hd-profile-button:hover {
+    background: var(--control-bg);
+}
+
+.hd-profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    overflow: hidden;
+    border-radius: 50%;
+    color: #fff;
+    background: #087f8c;
+    font-weight: 650;
+}
+
+.hd-profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hd-profile-name {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.hd-profile-chevron {
+    color: var(--text-muted);
+}
+
+.hd-profile-menu {
+    position: absolute;
+    z-index: 1050;
+    top: calc(100% + 9px);
+    right: 0;
+    width: 190px;
+    padding: 6px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--card-bg);
+    box-shadow: var(--shadow-md);
+}
+
+.hd-profile-menu[hidden] {
+    display: none;
+}
+
+.hd-profile-menu button {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    border: 0;
+    border-radius: 7px;
+    text-align: left;
+    color: var(--text-color);
+    background: transparent;
+    font-size: 13px;
+}
+
+.hd-profile-menu button:hover {
+    background: var(--control-bg);
+}
+
+.hd-profile-menu .hd-logout {
+    color: var(--red-500);
+}
+
+.hd-profile-divider {
+    height: 1px;
+    margin: 5px 0;
+    background: var(--border-color);
+}
+
+.hd-launcher-content {
+    width: min(1120px, 90%);
+    margin: 0 auto;
+    padding: 65px 0 80px;
+}
+
+.hd-launcher-intro {
+    margin-bottom: 35px;
+}
+
+.hd-launcher-eyebrow {
+    margin-bottom: 10px;
+    color: #087f8c;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 2px;
+}
+
+.hd-launcher-intro h1 {
+    margin: 0 0 9px;
+    color: var(--heading-color);
+    font-size: clamp(27px, 4vw, 36px);
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.hd-launcher-intro > p:last-child {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.hd-launcher-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.hd-launcher-card {
+    position: relative;
+    display: flex;
+    min-height: 175px;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 23px;
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    text-align: left;
+    color: var(--text-color);
+    background: var(--card-bg);
+    transition: transform 150ms ease, border-color 150ms ease,
+        box-shadow 150ms ease;
+}
+
+.hd-launcher-card:not(.is-disabled):hover {
+    transform: translateY(-3px);
+    border-color: #087f8c;
+    box-shadow: var(--shadow-md);
+}
+
+.hd-launcher-card.is-disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.hd-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 17px;
+    border-radius: 12px;
+    color: #087f8c;
+    background: var(--control-bg);
+    font-size: 21px;
+}
+
+.hd-card-fallback {
+    font-weight: 750;
+}
+
+.hd-card-title {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--heading-color);
+    font-size: 15px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hd-card-description {
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.hd-card-arrow {
+    position: absolute;
+    top: 22px;
+    right: 22px;
+    color: var(--text-muted);
+    font-size: 16px;
+}
+
+.hd-launcher-loading,
+.hd-launcher-empty,
+.hd-launcher-error {
+    grid-column: 1 / -1;
+    padding: 45px 20px;
+    border: 1px dashed var(--border-color);
+    border-radius: 14px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.hd-launcher-empty h3,
+.hd-launcher-error h3 {
+    color: var(--heading-color);
+}
+
+.hd-launcher-footer {
+    padding: 20px;
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .hd-launcher-header {
+        padding: 12px 5%;
+    }
+
+    .hd-profile-name {
+        display: none;
+    }
+
+    .hd-launcher-content {
+        padding-top: 42px;
+    }
+
+    .hd-launcher-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .hd-launcher-card {
+        min-height: 155px;
+        padding: 16px;
+    }
+
+    .hd-card-arrow {
+        top: 16px;
+        right: 16px;
+    }
+}
+
+@media (max-width: 360px) {
+    .hd-launcher-grid {
+        grid-template-columns: 1fr;
+    }
+}

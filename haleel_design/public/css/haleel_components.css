@@ -1,0 +1,77 @@
+/* =========================================================
+   HALEEL DESIGN — BRAND OVERRIDES ONLY
+   Frappe owns all workspace colors and component styling.
+   Only the Haleel navbar and primary/dark action buttons
+   use the Petrol Teal brand color.
+========================================================= */
+
+/* Haleel horizontal navigation */
+#haleel-workspace .haleel-navigation,
+#haleel-workspace .haleel-navbar {
+    background-color: var(--haleel-brand-petrol, #123C46) !important;
+    color: #FFFFFF;
+}
+
+/* Navbar link hover and active states */
+#haleel-workspace .haleel-navbar-link:hover,
+#haleel-workspace .haleel-navbar-link.active {
+    background-color: var(--haleel-brand-petrol-hover, #1A5360);
+    color: #FFFFFF;
+}
+
+/* Haleel logo accent */
+#haleel-workspace .haleel-navbar-logo {
+    background-color: var(--haleel-brand-teal, #0D9488);
+}
+
+/* Primary and dark buttons use the same Petrol Teal as navbar.
+   Default and secondary buttons remain native Frappe. */
+#haleel-workspace .btn.btn-primary,
+#haleel-workspace .btn-primary,
+#haleel-workspace .btn-dark,
+#haleel-workspace button.btn-primary,
+#haleel-workspace button.btn-dark,
+#haleel-workspace .page-actions .btn-primary,
+#haleel-workspace .page-actions .btn-dark {
+    background-color: var(--haleel-brand-petrol, #123C46) !important;
+    border-color: var(--haleel-brand-petrol, #123C46) !important;
+    color: #FFFFFF !important;
+}
+
+/* Branded button hover */
+#haleel-workspace .btn.btn-primary:hover,
+#haleel-workspace .btn-primary:hover,
+#haleel-workspace .btn-dark:hover,
+#haleel-workspace button.btn-primary:hover,
+#haleel-workspace button.btn-dark:hover,
+#haleel-workspace .page-actions .btn-primary:hover,
+#haleel-workspace .page-actions .btn-dark:hover {
+    background-color: var(--haleel-brand-petrol-hover, #1A5360) !important;
+    border-color: var(--haleel-brand-petrol-hover, #1A5360) !important;
+    color: #FFFFFF !important;
+}
+
+
+/* =========================================================
+   HALEEL — FRAPPE ESPRESSO PRIMARY ACTION
+   Target: Add DocType, Add User, Add Supplier, etc.
+========================================================= */
+
+.es-button.primary-action {
+    background-color: #123C46 !important;
+    border-color: #123C46 !important;
+    color: #FFFFFF !important;
+}
+
+.es-button.primary-action:hover {
+    background-color: #1A5360 !important;
+    border-color: #1A5360 !important;
+    color: #FFFFFF !important;
+}
+
+.es-button.primary-action:focus,
+.es-button.primary-action:active {
+    background-color: #123C46 !important;
+    border-color: #123C46 !important;
+    color: #FFFFFF !important;
+}

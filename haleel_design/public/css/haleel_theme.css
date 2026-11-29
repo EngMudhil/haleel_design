@@ -1,0 +1,11 @@
+/* =========================================================
+   HALEEL DESIGN — BRAND THEME
+   Only Haleel branding is customized.
+   All native Frappe workspace colors remain untouched.
+========================================================= */
+
+:root {
+    --haleel-brand-petrol: #123C46;
+    --haleel-brand-petrol-hover: #1A5360;
+    --haleel-brand-teal: #0D9488;
+}

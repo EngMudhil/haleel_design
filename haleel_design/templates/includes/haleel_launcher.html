@@ -1,0 +1,147 @@
+
+{#
+    Haleel Design
+    Application Launcher
+#}
+
+<div class="haleel-launcher-inner">
+
+    <!-- Top Header -->
+    <header class="haleel-launcher-header">
+
+        <!-- Haleel Brand -->
+        <div class="haleel-launcher-brand">
+            <span class="haleel-launcher-brand-logo">H</span>
+            <span class="haleel-launcher-brand-name"></span>
+        </div>
+
+        <!-- User Profile -->
+        <div class="haleel-launcher-profile">
+
+            <button
+                type="button"
+                class="haleel-profile-trigger haleel-launcher-profile-trigger"
+                aria-haspopup="true"
+                aria-expanded="false"
+            >
+                <span class="haleel-profile-avatar">
+                    {{ user_name[:1] | upper }}
+                </span>
+
+                <span class="haleel-profile-name">
+                    {{ user_name }}
+                </span>
+
+                <span class="haleel-profile-arrow">▾</span>
+            </button>
+
+            <div class="haleel-profile-menu" hidden>
+
+                <div class="haleel-profile-menu-heading">
+                    <span class="haleel-profile-menu-name">
+                        {{ user_name }}
+                    </span>
+
+                    <span class="haleel-profile-menu-caption">
+                        Signed in
+                    </span>
+                </div>
+
+                <div class="haleel-profile-menu-divider"></div>
+
+                <button
+                    type="button"
+                    class="haleel-profile-menu-item"
+                    data-profile-action="profile"
+                >
+                    <span>♙</span>
+                    <span>My Profile &amp; Settings</span>
+                </button>
+
+                <button
+                    type="button"
+                    class="haleel-profile-menu-item"
+                    data-profile-action="password"
+                >
+                    <span>♧</span>
+                    <span>Change Password</span>
+                </button>
+
+                <div class="haleel-profile-menu-divider"></div>
+
+                <button
+                    type="button"
+                    class="haleel-profile-menu-item haleel-profile-logout"
+                    data-profile-action="logout"
+                >
+                    <span>↪</span>
+                    <span>Log Out</span>
+                </button>
+
+            </div>
+        </div>
+
+    </header>
+
+    <!-- Welcome Section -->
+    <section class="haleel-launcher-welcome">
+
+        <h1 class="haleel-launcher-title">
+            Welcome, {{ user_name }}!
+        </h1>
+
+        <p class="haleel-launcher-description">
+            Choose an application to get started.
+        </p>
+
+        <span class="haleel-launcher-accent"></span>
+
+    </section>
+
+    <!-- Application Grid -->
+    <main
+        id="haleel-application-groups"
+        class="haleel-application-groups"
+        aria-label="Available applications"
+    >
+
+        {% if data %}
+
+            {% for application in data %}
+
+                <button
+                    type="button"
+                    class="haleel-application-card"
+                    data-application="{{ application.name }}"
+                    aria-label="Open {{ application.title }}"
+                >
+
+                    <span class="haleel-application-card-icon">
+                        {{ application.icon or "▦" }}
+                    </span>
+
+                    <span class="haleel-application-card-title">
+                        {{ application.title }}
+                    </span>
+
+                </button>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="haleel-launcher-empty">
+                <p class="haleel-launcher-empty-title">
+                    No applications available
+                </p>
+
+                <p class="haleel-launcher-empty-description">
+                    You currently don't have access to any applications.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </main>
+
+</div>
