@@ -123,6 +123,9 @@ frappe.haleel.launcher = {
 
                 // User photo instead of the initial, when set.
                 frappe.haleel.profile?.refreshAvatars();
+
+                // Brand logo and name from Haleel Settings.
+                frappe.haleel.branding?.refresh();
             },
 
             error: (error) => {
@@ -275,28 +278,30 @@ frappe.haleel.launcher = {
                 (name, index, list) => name && list.indexOf(name) === index
             );
 
-            const image = document.createElement("img");
+            // A mask, not an <img>: the icon then takes any colour
+            // (Haleel Settings > Text on Accent). Each candidate is tried
+            // with a throwaway Image until one exists.
+            const icon = document.createElement("span");
 
-            image.className = "haleel-application-icon-image";
-            image.alt = "";
-            image.setAttribute("aria-hidden", "true");
+            icon.className = "haleel-application-icon";
+            icon.setAttribute("aria-hidden", "true");
 
-            let attempt = 0;
+            const tryCandidate = (index) => {
+                if (index >= candidates.length) return;
 
-            image.onerror = () => {
-                attempt += 1;
+                const url = this.getIconPath(candidates[index]);
+                const probe = new Image();
 
-                if (attempt >= candidates.length) {
-                    image.onerror = null;
-                    return;
-                }
-
-                image.src = this.getIconPath(candidates[attempt]);
+                probe.onload = () => {
+                    icon.style.setProperty("--haleel-icon", `url("${url}")`);
+                };
+                probe.onerror = () => tryCandidate(index + 1);
+                probe.src = url;
             };
 
-            image.src = this.getIconPath(candidates[0]);
+            tryCandidate(0);
 
-            iconContainer.replaceChildren(image);
+            iconContainer.replaceChildren(icon);
         });
     },
 
@@ -396,8 +401,8 @@ frappe.haleel.launcher = {
             return;
         }
 
-        if (action === "password") {
-            window.location.href = "/update-password";
+        if (action === "branding") {
+            frappe.set_route("Form", "Haleel Settings");
             return;
         }
 

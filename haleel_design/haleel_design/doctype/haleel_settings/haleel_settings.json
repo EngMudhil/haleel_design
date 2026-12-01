@@ -1,0 +1,253 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-01 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "issingle": 1,
+ "module": "Haleel Design",
+ "name": "Haleel Settings",
+ "owner": "Administrator",
+ "modified": "2026-12-01 23:00:00.000000",
+ "modified_by": "Administrator",
+ "track_changes": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  }
+ ],
+ "field_order": [
+  "brand_section",
+  "brand_name",
+  "column_break_brand",
+  "login_page_sync",
+  "logo_section",
+  "logo",
+  "column_break_logo",
+  "logo_dark",
+  "logo_letters",
+  "colors_section",
+  "brand_color",
+  "column_break_colors",
+  "accent_color",
+  "colors_help",
+  "text_colors_section",
+  "heading_color",
+  "text_color",
+  "column_break_text_colors",
+  "navbar_text_color",
+  "accent_text_color",
+  "login_panel_text_color",
+  "typography_section",
+  "font_family",
+  "column_break_typography",
+  "text_size",
+  "heading_weight",
+  "login_section",
+  "login_style",
+  "login_headline",
+  "column_break_login",
+  "login_tagline",
+  "login_footer"
+ ],
+ "fields": [
+  {
+   "fieldname": "brand_section",
+   "fieldtype": "Section Break",
+   "label": "Brand"
+  },
+  {
+   "fieldname": "brand_name",
+   "fieldtype": "Data",
+   "label": "Brand Name",
+   "description": "Shown next to the logo on the launcher and used as the browser tab title. Leave empty for no name."
+  },
+  {
+   "fieldname": "column_break_brand",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "login_page_sync",
+   "fieldtype": "Check",
+   "label": "Use on Login Page",
+   "default": "1",
+   "description": "Also set Frappe's App Logo and App Name, so the login page matches."
+  },
+  {
+   "fieldname": "logo_section",
+   "fieldtype": "Section Break",
+   "label": "Logo"
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Attach Image",
+   "label": "Logo",
+   "description": "Used on light backgrounds (launcher). Square or wide PNG/SVG works best. Empty = the \"H\" mark."
+  },
+  {
+   "fieldname": "column_break_logo",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "logo_dark",
+   "fieldtype": "Attach Image",
+   "label": "Logo for Dark Backgrounds",
+   "description": "Optional. Used on the navbar and in dark mode. Empty = the main logo."
+  },
+  {
+   "fieldname": "logo_letters",
+   "fieldtype": "Data",
+   "label": "Logo Letters",
+   "length": 3,
+   "description": "Shown in the logo tile when no logo is uploaded, e.g. HT. Empty = initials of the Brand Name, then the company abbreviation, then H."
+  },
+  {
+   "fieldname": "colors_section",
+   "fieldtype": "Section Break",
+   "label": "Colours"
+  },
+  {
+   "fieldname": "brand_color",
+   "fieldtype": "Color",
+   "label": "Brand Colour",
+   "description": "Navbar and primary buttons (Save, Add...). Empty = Haleel petrol #123C46."
+  },
+  {
+   "fieldname": "column_break_colors",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "accent_color",
+   "fieldtype": "Color",
+   "label": "Accent Colour",
+   "description": "App tiles, logo mark, avatar and highlights. Empty = Haleel teal #0D9488."
+  },
+  {
+   "fieldname": "colors_help",
+   "fieldtype": "HTML",
+   "options": "<p class=\"text-muted small\">Hover shades, dark mode and text colours are worked out automatically. Every change shows in the preview first; nothing changes for other users until you Save.</p>"
+  },
+  {
+   "fieldname": "text_colors_section",
+   "fieldtype": "Section Break",
+   "label": "Text Colours",
+   "collapsible": 1,
+   "description": "Optional. Empty = chosen automatically for readability. Heading and Text colours apply in light mode only."
+  },
+  {
+   "fieldname": "heading_color",
+   "fieldtype": "Color",
+   "label": "Heading Colour",
+   "description": "Welcome title, brand name, Sign In title."
+  },
+  {
+   "fieldname": "text_color",
+   "fieldtype": "Color",
+   "label": "Text Colour",
+   "description": "Main text on the launcher and in menus."
+  },
+  {
+   "fieldname": "column_break_text_colors",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "navbar_text_color",
+   "fieldtype": "Color",
+   "label": "Navbar Text Colour",
+   "description": "Links, name and arrows on the navbar."
+  },
+  {
+   "fieldname": "accent_text_color",
+   "fieldtype": "Color",
+   "label": "Text on Accent",
+   "description": "App tile icons, avatar letter and logo letters."
+  },
+  {
+   "fieldname": "login_panel_text_color",
+   "fieldtype": "Color",
+   "label": "Login Panel Text",
+   "description": "Name, headline, tagline and footer on the login panel."
+  },
+  {
+   "fieldname": "typography_section",
+   "fieldtype": "Section Break",
+   "label": "Typography"
+  },
+  {
+   "fieldname": "font_family",
+   "fieldtype": "Select",
+   "label": "Font",
+   "default": "Inter",
+   "options": "Inter\nSystem Default\nRoboto\nOpen Sans\nPoppins\nNunito Sans\nNoto Sans\nCairo",
+   "description": "Used across the whole Desk. Inter is Frappe's own font. Fonts other than Inter and System Default load from Google Fonts. Cairo supports Arabic."
+  },
+  {
+   "fieldname": "column_break_typography",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "text_size",
+   "fieldtype": "Select",
+   "label": "Text Size",
+   "default": "Default",
+   "options": "Small\nDefault\nLarge",
+   "description": "Launcher and navbar text size."
+  },
+  {
+   "fieldname": "heading_weight",
+   "fieldtype": "Select",
+   "label": "Heading Weight",
+   "default": "Bold",
+   "options": "Regular\nMedium\nSemibold\nBold\nExtra Bold",
+   "description": "Welcome title and brand name."
+  },
+  {
+   "fieldname": "login_section",
+   "fieldtype": "Section Break",
+   "label": "Login Page"
+  },
+  {
+   "fieldname": "login_style",
+   "fieldtype": "Select",
+   "label": "Login Style",
+   "default": "Split Panel",
+   "options": "Split Panel\nFrappe Default",
+   "description": "Split Panel: your brand on the left (accent colour, logo, headline) and the sign-in card on the right. Frappe Default: Frappe's own page."
+  },
+  {
+   "fieldname": "login_headline",
+   "fieldtype": "Data",
+   "label": "Headline",
+   "depends_on": "eval:doc.login_style!='Frappe Default'",
+   "description": "Large text on the brand panel, e.g. Your business, in one place."
+  },
+  {
+   "fieldname": "column_break_login",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "login_tagline",
+   "fieldtype": "Small Text",
+   "label": "Tagline",
+   "depends_on": "eval:doc.login_style!='Frappe Default'",
+   "description": "One line under the headline. Empty = not shown."
+  },
+  {
+   "fieldname": "login_footer",
+   "fieldtype": "Data",
+   "label": "Footer Text",
+   "depends_on": "eval:doc.login_style!='Frappe Default'",
+   "description": "Small text at the bottom of the panel, e.g. \u00a9 Bilicsan. Empty = \u00a9 Brand Name."
+  }
+ ]
+}

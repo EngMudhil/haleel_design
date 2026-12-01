@@ -8,17 +8,24 @@
    <html data-theme="dark">.
 ========================================================= */
 
-:root {
+/* .hp-frame is the Haleel Settings preview: it re-declares the
+   defaults so it never inherits the saved branding on :root. */
+:root,
+.hp-frame[data-theme="light"] {
     /* ---- Brand ---------------------------------------- */
     --haleel-brand: #123c46;            /* petrol: navbar, primary buttons */
     --haleel-brand-hover: #1a5360;
     --haleel-brand-active-border: #2b6876;
     --haleel-accent: #0d9488;           /* teal: logo, avatar, focus */
     --haleel-accent-strong: #0f766e;
+    --haleel-accent-rgb: 13, 148, 136;  /* accent as r, g, b for tints */
     --haleel-accent-soft: rgba(13, 148, 136, 0.12);
     --haleel-accent-gradient: linear-gradient(145deg, #14b8a6, #0d9488);
-    --haleel-on-brand: #ffffff;         /* text/icons on brand colours */
+    --haleel-on-brand: #ffffff;         /* text/icons on the brand colour */
     --haleel-on-brand-muted: #cfe3e6;
+    --haleel-on-accent: #ffffff;        /* text/icons on the accent colour */
+    --haleel-heading-color: var(--haleel-text);           /* titles */
+    --haleel-login-panel-text: var(--haleel-on-accent);   /* login brand panel */
 
     /* ---- Surfaces and text ---------------------------- */
     --haleel-background: #f8fafc;       /* page behind Frappe content */
@@ -35,22 +42,33 @@
 
     /* ---- Launcher ------------------------------------- */
     --haleel-launcher-bg:
-        radial-gradient(ellipse at 95% 0%, rgba(45, 212, 191, 0.20) 0%, transparent 38%),
-        radial-gradient(ellipse at 0% 100%, rgba(45, 212, 191, 0.14) 0%, transparent 35%),
-        linear-gradient(115deg, #f4fffd 0%, #ffffff 48%, #f1fffc 100%);
-    --haleel-launcher-shape: rgba(45, 212, 191, 0.10);
+        radial-gradient(ellipse at 95% 0%, rgba(var(--haleel-accent-rgb), 0.18) 0%, transparent 38%),
+        radial-gradient(ellipse at 0% 100%, rgba(var(--haleel-accent-rgb), 0.12) 0%, transparent 35%),
+        linear-gradient(115deg, rgba(var(--haleel-accent-rgb), 0.04) 0%, #ffffff 48%, rgba(var(--haleel-accent-rgb), 0.05) 100%);
+    --haleel-launcher-shape: rgba(var(--haleel-accent-rgb), 0.09);
     --haleel-launcher-glass: rgba(255, 255, 255, 0.92);
 
     /* ---- Typography ----------------------------------- */
     --haleel-font: var(--font-stack, "Inter", "InterVariable", system-ui, -apple-system,
         "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
-    --haleel-text-xs: 12px;
-    --haleel-text-sm: 13px;
-    --haleel-text-md: 14px;
+    /* Haleel Settings > Typography sets the font, the scale
+       (Small 0.92 / Default 1 / Large 1.1) and the heading weight. */
+    --haleel-scale: 1;
+    --haleel-heading-weight: 700;
+    --haleel-text-xs: calc(12px * var(--haleel-scale));
+    --haleel-text-sm: calc(13px * var(--haleel-scale));
+    --haleel-text-md: calc(14px * var(--haleel-scale));
+    --haleel-text-lg: calc(16px * var(--haleel-scale));
+    --haleel-text-xl: calc(20px * var(--haleel-scale));
+    --haleel-text-display: calc(clamp(28px, 2.6vw, 38px) * var(--haleel-scale));
+    --haleel-text-lead: calc(clamp(15px, 1.2vw, 18px) * var(--haleel-scale));
+    --haleel-text-tile: calc(15px * var(--haleel-scale));
+    --haleel-weight-regular: 400;
     --haleel-weight-medium: 500;
     --haleel-weight-semibold: 600;
     --haleel-weight-bold: 700;
     --haleel-weight-heavy: 800;
+    --haleel-tracking-tight: -0.02em;
 
     /* ---- Shape and spacing ---------------------------- */
     --haleel-radius-sm: 8px;
@@ -73,7 +91,7 @@
     --haleel-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
     --haleel-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.10);
     --haleel-shadow-menu: 0 12px 32px rgba(15, 23, 42, 0.16);
-    --haleel-focus-ring: 0 0 0 3px rgba(13, 148, 136, 0.40);
+    --haleel-focus-ring: 0 0 0 3px rgba(var(--haleel-accent-rgb), 0.40);
     --haleel-transition: 0.18s ease;
 }
 
@@ -83,6 +101,7 @@
     --haleel-brand-hover: #18474f;
     --haleel-brand-active-border: #2b6876;
     --haleel-accent: #14b8a6;
+    --haleel-accent-rgb: 20, 184, 166;
     --haleel-accent-strong: #2dd4bf;
     --haleel-accent-soft: rgba(45, 212, 191, 0.16);
     --haleel-on-brand-muted: #a7c4c9;
@@ -100,14 +119,14 @@
     --haleel-danger-soft: rgba(248, 113, 113, 0.12);
 
     --haleel-launcher-bg:
-        radial-gradient(ellipse at 95% 0%, rgba(45, 212, 191, 0.12) 0%, transparent 40%),
-        radial-gradient(ellipse at 0% 100%, rgba(45, 212, 191, 0.08) 0%, transparent 38%),
+        radial-gradient(ellipse at 95% 0%, rgba(var(--haleel-accent-rgb), 0.12) 0%, transparent 40%),
+        radial-gradient(ellipse at 0% 100%, rgba(var(--haleel-accent-rgb), 0.08) 0%, transparent 38%),
         linear-gradient(115deg, #0b1416 0%, #0d1417 50%, #0a1518 100%);
-    --haleel-launcher-shape: rgba(45, 212, 191, 0.06);
+    --haleel-launcher-shape: rgba(var(--haleel-accent-rgb), 0.06);
     --haleel-launcher-glass: rgba(20, 28, 32, 0.92);
 
     --haleel-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
     --haleel-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
     --haleel-shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.55);
-    --haleel-focus-ring: 0 0 0 3px rgba(45, 212, 191, 0.45);
+    --haleel-focus-ring: 0 0 0 3px rgba(var(--haleel-accent-rgb), 0.45);
 }

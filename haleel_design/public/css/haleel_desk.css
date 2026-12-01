@@ -141,7 +141,7 @@
     height: 36px;
     overflow: hidden;
     background: var(--haleel-accent-gradient);
-    color: var(--haleel-on-brand);
+    color: var(--haleel-on-accent);
     border-radius: 50%;
     font-size: 15px;
     font-weight: var(--haleel-weight-bold);
@@ -359,7 +359,7 @@
     width: 100%;
     min-height: 100vh;
     margin: 0;
-    padding: var(--haleel-space-5) clamp(16px, 2.5vw, 40px) 64px;
+    padding: 12px clamp(16px, 2.5vw, 40px) 48px;
 }
 
 /* ---- Header ----------------------------------------- */
@@ -369,7 +369,6 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--haleel-space-4);
-    min-height: 64px;
 }
 
 .haleel-launcher-brand {
@@ -384,23 +383,50 @@
     align-items: center;
     justify-content: center;
     background: var(--haleel-accent-gradient);
-    color: var(--haleel-on-brand);
+    color: var(--haleel-on-accent);
     font-weight: var(--haleel-weight-heavy);
 }
 
+/* Uploaded logo: shown as is, on a transparent background */
+.haleel-launcher-brand-logo.has-logo,
+.haleel-navbar-logo.has-logo {
+    width: auto;
+    min-width: 0;
+    flex-basis: auto;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.haleel-logo-image {
+    display: block;
+    width: auto;
+    max-width: 220px;
+    height: 100%;
+    object-fit: contain;
+}
+
+.haleel-navbar-logo .haleel-logo-image {
+    max-width: 160px;
+}
+
+.haleel-launcher-brand-name[hidden] {
+    display: none;
+}
+
 .haleel-launcher-brand-logo {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     border-radius: 13px;
     font-size: 26px;
     box-shadow: var(--haleel-shadow-sm);
 }
 
 .haleel-launcher-brand-name {
-    color: var(--haleel-text);
-    font-size: 26px;
-    font-weight: var(--haleel-weight-bold);
-    letter-spacing: -0.5px;
+    color: var(--haleel-heading-color);
+    font-size: var(--haleel-text-xl);
+    font-weight: var(--haleel-heading-weight);
+    letter-spacing: var(--haleel-tracking-tight);
 }
 
 #haleel-launcher .haleel-launcher-profile {
@@ -410,8 +436,8 @@
 }
 
 #haleel-launcher .haleel-launcher-profile-trigger {
-    min-height: 60px;
-    padding: 6px 16px 6px 6px;
+    min-height: 52px;
+    padding: 5px 14px 5px 5px;
     gap: 12px;
     background: var(--haleel-launcher-glass);
     border-color: var(--haleel-border);
@@ -424,10 +450,10 @@
 }
 
 #haleel-launcher .haleel-profile-avatar {
-    flex-basis: 46px;
-    width: 46px;
-    height: 46px;
-    font-size: 19px;
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+    font-size: 17px;
 }
 
 /* ---- Welcome ---------------------------------------- */
@@ -436,32 +462,32 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin: clamp(24px, 6vh, 64px) auto clamp(24px, 5vh, 48px);
+    margin: 4px auto clamp(20px, 3vh, 28px);
     text-align: center;
 }
 
 #haleel-launcher .haleel-launcher-title {
     margin: 0;
-    color: var(--haleel-text);
-    font-size: clamp(30px, 3.4vw, 46px);
-    font-weight: var(--haleel-weight-heavy);
-    line-height: 1.15;
-    letter-spacing: -1.5px;
+    color: var(--haleel-heading-color);
+    font-size: var(--haleel-text-display);
+    font-weight: var(--haleel-heading-weight);
+    line-height: 1.2;
+    letter-spacing: var(--haleel-tracking-tight);
     overflow-wrap: anywhere;
 }
 
 #haleel-launcher .haleel-launcher-description {
     margin: var(--haleel-space-2) 0 0;
     color: var(--haleel-muted);
-    font-size: clamp(16px, 1.6vw, 21px);
-    font-weight: var(--haleel-weight-medium);
+    font-size: var(--haleel-text-lead);
+    font-weight: var(--haleel-weight-regular);
     line-height: 1.5;
 }
 
 .haleel-launcher-accent {
     display: block;
-    width: 104px;
-    height: 5px;
+    width: 64px;
+    height: 4px;
     margin-top: 14px;
     background: var(--haleel-accent-gradient);
     border-radius: 999px;
@@ -486,18 +512,20 @@
 
 /* =========================================================
    6. APPLICATION GRID
-   Flex wrapping centres incomplete rows automatically.
 ========================================================= */
 
+/* A real grid: up to 6 tiles per row, the block is centred and rows
+   fill from the left, so the last row lines up under the first. */
 #haleel-launcher .haleel-application-groups {
-    display: flex;
-    flex-wrap: wrap;
+    --haleel-grid-gap: 28px 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, var(--haleel-app-tile));
     justify-content: center;
-    align-items: flex-start;
-    max-width: 880px;
+    align-items: start;
+    max-width: calc(6 * var(--haleel-app-tile) + 5 * 40px);
     margin: 0 auto;
     padding: 0;
-    gap: 36px 48px;
+    gap: var(--haleel-grid-gap);
 }
 
 #haleel-launcher .haleel-application-card {
@@ -534,7 +562,7 @@
     width: var(--haleel-app-icon);
     height: var(--haleel-app-icon);
     background: var(--haleel-accent-gradient);
-    color: var(--haleel-on-brand);
+    color: var(--haleel-on-accent);
     border-radius: calc(var(--haleel-app-icon) * 0.24);
     box-shadow: var(--haleel-shadow-sm);
     transition: transform var(--haleel-transition), box-shadow var(--haleel-transition);
@@ -545,21 +573,22 @@
     box-shadow: var(--haleel-shadow-md);
 }
 
-/* Lucide SVG, recoloured to white */
-#haleel-launcher .haleel-application-icon-image {
+/* Lucide icon as a mask, coloured with --haleel-on-accent */
+#haleel-launcher .haleel-application-icon {
     display: block;
     width: 52%;
     height: 52%;
-    object-fit: contain;
-    filter: brightness(0) invert(1);
+    background-color: var(--haleel-on-accent);
+    -webkit-mask: var(--haleel-icon) center / contain no-repeat;
+    mask: var(--haleel-icon) center / contain no-repeat;
 }
 
 #haleel-launcher .haleel-application-card-title {
     display: block;
     width: 100%;
     color: var(--haleel-text);
-    font-size: 18px;
-    font-weight: var(--haleel-weight-bold);
+    font-size: var(--haleel-text-tile);
+    font-weight: var(--haleel-weight-semibold);
     line-height: 1.3;
     overflow-wrap: anywhere;
 }
@@ -747,14 +776,19 @@
     border-color: var(--haleel-brand-hover) !important;
 }
 
-/* Espresso primary buttons also appear in dialogs outside the shell */
-.es-button.primary-action {
+/* Frappe's solid buttons everywhere, including its own windows
+   (e.g. Save in Settings). Coloured variants (red = danger) stay. */
+.es-button.primary-action,
+.es-button[data-variant="solid"]:not([data-theme]),
+.es-button[data-variant="solid"][data-theme="gray"] {
     background-color: var(--haleel-brand) !important;
     border-color: var(--haleel-brand) !important;
     color: var(--haleel-on-brand) !important;
 }
 
-.es-button.primary-action:hover {
+.es-button.primary-action:hover,
+.es-button[data-variant="solid"]:not([data-theme]):hover,
+.es-button[data-variant="solid"][data-theme="gray"]:hover {
     background-color: var(--haleel-brand-hover) !important;
     border-color: var(--haleel-brand-hover) !important;
 }
@@ -799,8 +833,8 @@
     }
 
     .haleel-launcher-welcome {
-        margin-top: 16px;
-        margin-bottom: 24px;
+        margin-top: 0;
+        margin-bottom: 20px;
     }
 
     #haleel-launcher .haleel-application-groups {
@@ -1052,4 +1086,646 @@
     .haleel-shell *::after {
         transition: none !important;
     }
+}
+
+
+/* =========================================================
+   12. HALEEL SETTINGS — CUSTOMIZER AND LIVE PREVIEW
+   Fields on the left, preview on the right. The preview (.hp-frame)
+   reads the same theme variables as the real screens; the unsaved
+   palette is set on it inline (haleel_settings.js).
+========================================================= */
+
+.haleel-customizer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 46%);
+    gap: var(--haleel-space-5);
+    align-items: start;
+}
+
+.haleel-customizer-fields {
+    min-width: 0;
+}
+
+.haleel-customizer-preview {
+    position: sticky;
+    top: calc(var(--haleel-navbar-height) + 16px);
+    display: flex;
+    flex-direction: column;
+    gap: var(--haleel-space-3);
+    padding: var(--haleel-space-4);
+    background: var(--haleel-surface);
+    color: var(--haleel-text);
+    border: 1px solid var(--haleel-border);
+    border-radius: var(--haleel-radius-lg);
+    box-shadow: var(--haleel-shadow-sm);
+    font-family: var(--haleel-font);
+}
+
+.haleel-customizer-title {
+    font-size: var(--haleel-text-md);
+    font-weight: var(--haleel-weight-bold);
+}
+
+.haleel-customizer-note {
+    color: var(--haleel-muted);
+    font-size: var(--haleel-text-xs);
+}
+
+.haleel-customizer-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--haleel-space-2);
+}
+
+.haleel-customizer-group {
+    display: inline-flex;
+    padding: 2px;
+    background: var(--haleel-surface-hover);
+    border-radius: var(--haleel-radius-sm);
+}
+
+.haleel-customizer-toggle {
+    padding: 4px 10px;
+    background: transparent;
+    color: var(--haleel-muted);
+    border: none;
+    border-radius: 6px;
+    font: inherit;
+    font-size: var(--haleel-text-xs);
+    font-weight: var(--haleel-weight-semibold);
+    cursor: pointer;
+}
+
+.haleel-customizer-toggle.active {
+    background: var(--haleel-surface);
+    color: var(--haleel-text);
+    box-shadow: var(--haleel-shadow-sm);
+}
+
+.haleel-customizer-warning {
+    padding: 8px 10px;
+    background: #fff7ed;
+    color: #9a3412;
+    border: 1px solid #fed7aa;
+    border-radius: var(--haleel-radius-sm);
+    font-size: var(--haleel-text-xs);
+}
+
+[data-theme="dark"] .haleel-customizer-warning {
+    background: rgba(251, 146, 60, 0.12);
+    color: #fdba74;
+    border-color: rgba(251, 146, 60, 0.35);
+}
+
+.haleel-customizer-warnings:empty {
+    display: none;
+}
+
+.haleel-customizer-stage {
+    display: flex;
+    justify-content: center;
+    padding: var(--haleel-space-3);
+    background: var(--haleel-surface-hover);
+    border-radius: var(--haleel-radius-md);
+}
+
+/* ---- The preview frame ----------------------------------- */
+
+.hp-frame {
+    width: 100%;
+    overflow: hidden;
+    background: var(--haleel-background);
+    color: var(--haleel-text);
+    border: 1px solid var(--haleel-border);
+    border-radius: var(--haleel-radius-md);
+    box-shadow: var(--haleel-shadow-md);
+    font-family: var(--haleel-font);
+    font-size: calc(12px * var(--haleel-scale));
+    line-height: 1.35;
+}
+
+.hp-frame.hp-phone {
+    width: 280px;
+}
+
+.hp-frame *,
+.hp-frame *::before,
+.hp-frame *::after {
+    box-sizing: border-box;
+}
+
+/* Logo mark: "H" tile, or the uploaded logo */
+.hp-logo {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: var(--haleel-accent-gradient);
+    color: var(--haleel-on-accent);
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: var(--haleel-weight-heavy);
+}
+
+.hp-logo.has-logo {
+    width: auto;
+    background: transparent;
+}
+
+.hp-logo img {
+    display: block;
+    max-width: 110px;
+    height: 100%;
+    object-fit: contain;
+}
+
+.hp-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    background: var(--haleel-accent-gradient);
+    color: var(--haleel-on-accent);
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: var(--haleel-weight-bold);
+}
+
+/* ---- Launcher -------------------------------------------- */
+
+.hp-launcher {
+    min-height: 300px;
+    padding: 12px 14px 22px;
+    background: var(--haleel-launcher-bg);
+}
+
+.hp-launcher-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.hp-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.hp-brand-name {
+    overflow: hidden;
+    color: var(--haleel-heading-color);
+    font-size: calc(14px * var(--haleel-scale));
+    font-weight: var(--haleel-heading-weight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hp-profile {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px 3px 3px;
+    background: var(--haleel-launcher-glass);
+    border: 1px solid var(--haleel-border);
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: var(--haleel-weight-semibold);
+}
+
+.hp-welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 18px 0 16px;
+    text-align: center;
+}
+
+.hp-welcome-title {
+    color: var(--haleel-heading-color);
+    font-size: calc(17px * var(--haleel-scale));
+    font-weight: var(--haleel-heading-weight);
+    letter-spacing: var(--haleel-tracking-tight);
+}
+
+.hp-welcome-text {
+    margin-top: 2px;
+    color: var(--haleel-muted);
+    font-size: calc(11px * var(--haleel-scale));
+}
+
+.hp-accent-bar {
+    width: 40px;
+    height: 3px;
+    margin-top: 8px;
+    background: var(--haleel-accent-gradient);
+    border-radius: 999px;
+}
+
+.hp-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 64px);
+    justify-content: center;
+    gap: 14px 16px;
+}
+
+.hp-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    width: 64px;
+}
+
+.hp-tile-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: var(--haleel-accent-gradient);
+    border-radius: 11px;
+    box-shadow: var(--haleel-shadow-sm);
+}
+
+.hp-tile-icon i {
+    display: block;
+    width: 52%;
+    height: 52%;
+    background-color: var(--haleel-on-accent);
+    -webkit-mask: var(--haleel-icon) center / contain no-repeat;
+    mask: var(--haleel-icon) center / contain no-repeat;
+}
+
+.hp-tile-title {
+    width: 100%;
+    overflow: hidden;
+    font-size: calc(10.5px * var(--haleel-scale));
+    font-weight: var(--haleel-weight-semibold);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hp-phone .hp-profile-name {
+    display: none;
+}
+
+.hp-phone .hp-tiles {
+    grid-template-columns: repeat(auto-fill, 56px);
+}
+
+.hp-phone .hp-tile {
+    width: 56px;
+}
+
+.hp-phone .hp-tile-icon {
+    width: 38px;
+    height: 38px;
+}
+
+/* ---- App: navbar and a sample page ------------------------ */
+
+.hp-navbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 10px;
+    background: var(--haleel-brand);
+    color: var(--haleel-on-brand);
+}
+
+.hp-navbar-logo {
+    width: 26px;
+    height: 26px;
+}
+
+.hp-links {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+}
+
+.hp-link {
+    position: relative;
+    padding: 5px 8px;
+    color: var(--haleel-on-brand-muted);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: calc(11px * var(--haleel-scale));
+    font-weight: var(--haleel-weight-semibold);
+    white-space: nowrap;
+}
+
+.hp-link.active {
+    background: var(--haleel-brand-hover);
+    color: var(--haleel-on-brand);
+    border-color: var(--haleel-brand-active-border);
+}
+
+.hp-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    width: 150px;
+    padding: 4px;
+    background: var(--haleel-surface);
+    border: 1px solid var(--haleel-border);
+    border-radius: 8px;
+    box-shadow: var(--haleel-shadow-menu);
+}
+
+.hp-menu-item {
+    padding: 5px 8px;
+    color: var(--haleel-text-soft);
+    border-radius: 5px;
+    font-weight: var(--haleel-weight-medium);
+}
+
+.hp-menu-item.active {
+    background: var(--haleel-surface-active);
+    color: var(--haleel-accent-strong);
+    font-weight: var(--haleel-weight-semibold);
+}
+
+.hp-navbar-profile {
+    margin-left: auto;
+}
+
+.hp-page {
+    min-height: 190px;
+    padding: 12px 14px;
+}
+
+.hp-page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.hp-page-title {
+    font-size: 13px;
+    font-weight: var(--haleel-weight-bold);
+}
+
+.hp-page-actions {
+    display: inline-flex;
+    gap: 6px;
+}
+
+.hp-btn {
+    padding: 4px 10px;
+    background: var(--haleel-surface);
+    color: var(--haleel-text-soft);
+    border: 1px solid var(--haleel-border);
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: var(--haleel-weight-semibold);
+}
+
+.hp-btn-primary {
+    background: var(--haleel-brand);
+    color: var(--haleel-on-brand);
+    border-color: var(--haleel-brand);
+}
+
+.hp-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+    padding: 12px;
+    background: var(--haleel-surface);
+    border: 1px solid var(--haleel-border);
+    border-radius: 8px;
+}
+
+.hp-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hp-field i {
+    width: 45%;
+    height: 6px;
+    background: var(--haleel-border-strong);
+    border-radius: 3px;
+}
+
+.hp-field b {
+    height: 18px;
+    background: var(--haleel-surface-hover);
+    border-radius: 5px;
+}
+
+.hp-phone .hp-link:not(.active):not(.hp-has-menu) {
+    display: none;
+}
+
+.hp-phone .hp-form {
+    grid-template-columns: 1fr;
+}
+
+@media (max-width: 1199px) {
+    .haleel-customizer {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .haleel-customizer-preview {
+        position: static;
+    }
+}
+
+
+/* Monogram (no logo): 2 or 3 letters shrink to fit the tile */
+.haleel-launcher-brand-logo[data-letters="2"] { font-size: 19px; letter-spacing: -0.5px; }
+.haleel-launcher-brand-logo[data-letters="3"] { font-size: 15px; letter-spacing: -0.5px; }
+.haleel-navbar-logo[data-letters="2"] { font-size: 16px; letter-spacing: -0.5px; }
+.haleel-navbar-logo[data-letters="3"] { font-size: 13px; letter-spacing: -0.5px; }
+.hp-logo[data-letters="2"] { font-size: 11px; letter-spacing: -0.3px; }
+.hp-logo[data-letters="3"] { font-size: 9px; letter-spacing: -0.3px; }
+
+
+/* ---- Preview: login page ------------------------------------ */
+
+.hp-login {
+    position: relative;
+    display: flex;
+    min-height: 300px;
+    overflow: hidden;
+    background: var(--haleel-launcher-bg);
+}
+
+.hp-login-panel {
+    position: relative;
+    display: flex;
+    flex: 0 0 42%;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14px;
+    overflow: hidden;
+    background: var(--haleel-accent);
+    color: var(--haleel-login-panel-text);
+}
+
+.hp-login-shape-top,
+.hp-login-shape-bottom {
+    position: absolute;
+    pointer-events: none;
+}
+
+.hp-login-shape-top {
+    top: -40px;
+    right: -50px;
+    width: 150px;
+    height: 110px;
+    border-radius: 0 0 0 80%;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.hp-login-shape-bottom {
+    left: -10%;
+    bottom: -60px;
+    width: 140%;
+    height: 110px;
+    border-radius: 50% 50% 0 0;
+    background: rgba(0, 0, 0, 0.10);
+}
+
+.hp-login-brand,
+.hp-login-copy,
+.hp-login-footer {
+    position: relative;
+}
+
+.hp-login-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: calc(12px * var(--haleel-scale));
+    font-weight: var(--haleel-heading-weight);
+}
+
+.hp-login-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--haleel-accent-strong);
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: var(--haleel-weight-heavy);
+}
+
+.hp-login-mark[data-letters="2"] { font-size: 10px; }
+.hp-login-mark[data-letters="3"] { font-size: 8px; }
+
+.hp-login-logo {
+    max-width: 90px;
+    max-height: 24px;
+    object-fit: contain;
+}
+
+.hp-login-headline {
+    font-size: calc(15px * var(--haleel-scale));
+    font-weight: var(--haleel-heading-weight);
+    line-height: 1.2;
+    letter-spacing: var(--haleel-tracking-tight);
+}
+
+.hp-login-tagline {
+    margin-top: 4px;
+    font-size: calc(10px * var(--haleel-scale));
+    opacity: 0.85;
+}
+
+.hp-login-footer {
+    font-size: 9.5px;
+    opacity: 0.75;
+}
+
+.hp-login-main {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+}
+
+.hp-login-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 100%;
+    max-width: 180px;
+    padding: 12px;
+    background: var(--haleel-surface);
+    border: 1px solid var(--haleel-border);
+    border-radius: 10px;
+    box-shadow: var(--haleel-shadow-md);
+}
+
+.hp-login-title {
+    color: var(--haleel-heading-color);
+    font-size: calc(13px * var(--haleel-scale));
+    font-weight: var(--haleel-heading-weight);
+}
+
+.hp-login-sub {
+    margin-top: -4px;
+    color: var(--haleel-muted);
+    font-size: 9.5px;
+}
+
+.hp-login-forgot {
+    align-self: flex-end;
+    color: var(--haleel-accent-strong);
+    font-size: 9.5px;
+}
+
+.hp-login-btn {
+    text-align: center;
+}
+
+.hp-login-default {
+    justify-content: center;
+    align-items: center;
+    background: #ffffff;
+}
+
+/* Phone: panel becomes a header above the form */
+.hp-phone .hp-login {
+    flex-direction: column;
+}
+
+.hp-phone .hp-login-panel {
+    flex: 0 0 auto;
+    min-height: 74px;
+    justify-content: flex-end;
+    gap: 3px;
+}
+
+.hp-phone .hp-login-headline,
+.hp-phone .hp-login-footer,
+.hp-phone .hp-login-shape-bottom {
+    display: none;
+}
+
+.hp-phone .hp-login-main {
+    align-items: flex-start;
 }

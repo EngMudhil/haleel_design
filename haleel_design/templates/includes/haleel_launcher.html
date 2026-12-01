@@ -58,14 +58,16 @@
                     <span>My Profile &amp; Settings</span>
                 </button>
 
+                {% if is_admin %}
                 <button
                     type="button"
                     class="haleel-profile-menu-item"
-                    data-profile-action="password"
+                    data-profile-action="branding"
                 >
-                    <span class="haleel-profile-menu-icon"><span class="haleel-icon" aria-hidden="true" style="--haleel-icon: url('/assets/haleel_design/icons/key-round.svg')"></span></span>
-                    <span>Change Password</span>
+                    <span class="haleel-profile-menu-icon"><span class="haleel-icon" aria-hidden="true" style="--haleel-icon: url('/assets/haleel_design/icons/palette.svg')"></span></span>
+                    <span>Haleel Settings</span>
                 </button>
+                {% endif %}
 
                 <div class="haleel-profile-menu-divider"></div>
 
@@ -89,10 +91,6 @@
         <h1 class="haleel-launcher-title">
             Welcome, {{ user_name | e }}!
         </h1>
-
-        <p class="haleel-launcher-description">
-            Choose an application to get started.
-        </p>
 
         <span class="haleel-launcher-accent"></span>
 

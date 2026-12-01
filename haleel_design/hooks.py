@@ -11,6 +11,7 @@ app_license = "mit"
 # ONLY load the desk files for the app
 
 app_include_js = [
+    "/assets/haleel_design/js/haleel_branding.js",
     "/assets/haleel_design/js/haleel_routing.js",
     "/assets/haleel_design/js/haleel_shell.js",
     "/assets/haleel_design/js/haleel_profile.js",
@@ -28,7 +29,11 @@ app_include_css = [
 ]
 
 # NO website includes needed because we don't use /home anymore
-web_include_css = []
+# Login page: theme variables + split-panel styles (scoped to body.haleel-login).
+web_include_css = [
+    "/assets/haleel_design/css/haleel_theme.css",
+    "/assets/haleel_design/css/haleel_login.css",
+]
 web_include_js = []
 
 # Force login to go straight to /app
@@ -291,3 +296,15 @@ override_whitelisted_methods = {
         "haleel_design.overrides.user.set_session_default_values"
     ),
 }
+
+# Branding (Haleel Settings) is sent with the Desk page data.
+extend_bootinfo = "haleel_design.branding.extend_bootinfo"
+
+# The logo letters can come from the default company's abbreviation.
+_clear_branding = "haleel_design.branding.clear_branding_cache"
+for _doctype in ("Company", "Global Defaults"):
+    doc_events.setdefault(_doctype, {})
+    doc_events[_doctype]["on_update"] = _clear_branding
+
+# Brand panel and colours on Frappe's /login page (see login.py).
+update_website_context = "haleel_design.login.update_website_context"

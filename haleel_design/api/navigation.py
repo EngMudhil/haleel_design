@@ -417,6 +417,7 @@ def get_haleel_launcher():
         {
             "data": get_applications(),
             "user_name": frappe.utils.get_fullname(user),
+            "is_admin": user == "Administrator" or "System Manager" in frappe.get_roles(user),
         },
     )
 

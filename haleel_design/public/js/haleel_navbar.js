@@ -87,6 +87,9 @@ frappe.haleel.navbar = {
             "H"
         );
 
+        // Brand logo from Haleel Settings (navbar is a dark surface).
+        frappe.haleel.branding?.renderLogo(logo, "dark");
+
         logo.type = "button";
         logo.title = "Return to applications";
         logo.setAttribute("aria-label", "Return to applications");
@@ -461,15 +464,16 @@ frappe.haleel.navbar = {
             )
         );
 
-        // Change password
-
-        menu.appendChild(
-            this.createProfileMenuItem(
-                "key-round",
-                "Change Password",
-                "password"
-            )
-        );
+        // Branding (admins only)
+        if (frappe.haleel.profile?.isAdmin()) {
+            menu.appendChild(
+                this.createProfileMenuItem(
+                    "palette",
+                    __("Haleel Settings"),
+                    "branding"
+                )
+            );
+        }
 
         menu.appendChild(
             this.createElement(
@@ -572,8 +576,8 @@ frappe.haleel.navbar = {
             return;
         }
 
-        if (action === "password") {
-            window.location.href = "/update-password";
+        if (action === "branding") {
+            frappe.set_route("Form", "Haleel Settings");
             return;
         }
 
