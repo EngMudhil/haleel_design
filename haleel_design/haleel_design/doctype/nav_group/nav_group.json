@@ -26,7 +26,8 @@
   {
    "fieldname": "group_icon",
    "fieldtype": "Data",
-   "label": "Group Icon"
+   "label": "Group Icon",
+   "description": "Lucide icon name for the launcher card, e.g. shopping-cart or package (see lucide.dev/icons). Leave empty to pick one from the group title."
   },
   {
    "fieldname": "navigation_items",
@@ -44,7 +45,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-01 13:41:19.995656",
+ "modified": "2026-12-01 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Haleel Design",
  "name": "Nav Group",

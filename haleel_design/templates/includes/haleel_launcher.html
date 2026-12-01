@@ -25,21 +25,21 @@
                 aria-expanded="false"
             >
                 <span class="haleel-profile-avatar">
-                    {{ user_name[:1] | upper }}
+                    {{ (user_name or "")[:1] | upper | e }}
                 </span>
 
                 <span class="haleel-profile-name">
-                    {{ user_name }}
+                    {{ user_name | e }}
                 </span>
 
-                <span class="haleel-profile-arrow">▾</span>
+                <span class="haleel-icon haleel-profile-arrow" aria-hidden="true" style="--haleel-icon: url('/assets/haleel_design/icons/chevron-down.svg')"></span>
             </button>
 
             <div class="haleel-profile-menu" hidden>
 
                 <div class="haleel-profile-menu-heading">
                     <span class="haleel-profile-menu-name">
-                        {{ user_name }}
+                        {{ user_name | e }}
                     </span>
 
                     <span class="haleel-profile-menu-caption">
@@ -54,18 +54,20 @@
                     class="haleel-profile-menu-item"
                     data-profile-action="profile"
                 >
-                    <span>♙</span>
+                    <span class="haleel-profile-menu-icon"><span class="haleel-icon" aria-hidden="true" style="--haleel-icon: url('/assets/haleel_design/icons/user-round-cog.svg')"></span></span>
                     <span>My Profile &amp; Settings</span>
                 </button>
 
+                {% if is_admin %}
                 <button
                     type="button"
                     class="haleel-profile-menu-item"
-                    data-profile-action="password"
+                    data-profile-action="branding"
                 >
-                    <span>♧</span>
-                    <span>Change Password</span>
+                    <span class="haleel-profile-menu-icon"><span class="haleel-icon" aria-hidden="true" style="--haleel-icon: url('/assets/haleel_design/icons/palette.svg')"></span></span>
+                    <span>Haleel Settings</span>
                 </button>
+                {% endif %}
 
                 <div class="haleel-profile-menu-divider"></div>
 
@@ -74,7 +76,7 @@
                     class="haleel-profile-menu-item haleel-profile-logout"
                     data-profile-action="logout"
                 >
-                    <span>↪</span>
+                    <span class="haleel-profile-menu-icon"><span class="haleel-icon" aria-hidden="true" style="--haleel-icon: url('/assets/haleel_design/icons/log-out.svg')"></span></span>
                     <span>Log Out</span>
                 </button>
 
@@ -87,12 +89,8 @@
     <section class="haleel-launcher-welcome">
 
         <h1 class="haleel-launcher-title">
-            Welcome, {{ user_name }}!
+            Welcome, {{ user_name | e }}!
         </h1>
-
-        <p class="haleel-launcher-description">
-            Choose an application to get started.
-        </p>
 
         <span class="haleel-launcher-accent"></span>
 
@@ -112,16 +110,15 @@
                 <button
                     type="button"
                     class="haleel-application-card"
-                    data-application="{{ application.name }}"
-                    aria-label="Open {{ application.title }}"
+                    data-application="{{ application.name | e }}"
+                    data-icon="{{ (application.icon or "") | e }}"
+                    aria-label="Open {{ application.title | e }}"
                 >
 
-                    <span class="haleel-application-card-icon">
-                        {{ application.icon or "▦" }}
-                    </span>
+                    <span class="haleel-application-card-icon" aria-hidden="true"></span>
 
                     <span class="haleel-application-card-title">
-                        {{ application.title }}
+                        {{ application.title | e }}
                     </span>
 
                 </button>

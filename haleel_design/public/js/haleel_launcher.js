@@ -120,6 +120,14 @@ frappe.haleel.launcher = {
 
                 // Automatically assign icons after rendering.
                 this.renderApplicationIcons();
+
+                // User photo instead of the initial, when set.
+                frappe.haleel.profile?.refreshAvatars();
+
+                // Brand logo and name from Haleel Settings.
+                frappe.haleel.branding?.refresh();
+
+                this.mountHeaderActions();
             },
 
             error: (error) => {
@@ -257,23 +265,60 @@ frappe.haleel.launcher = {
                 card.dataset.application ||
                 "";
 
-            const iconName = this.resolveApplicationIcon(groupName);
+            // Nav Group "Group Icon" wins; otherwise guess from the name.
+            const guessedIcon = this.resolveApplicationIcon(groupName);
+            const configuredIcon = this.normalizeIconName(
+                card.dataset.icon
+            );
 
-            const image = document.createElement("img");
+            // Try each candidate in turn when a file does not exist.
+            const candidates = [
+                configuredIcon,
+                guessedIcon,
+                this.defaultIcon
+            ].filter(
+                (name, index, list) => name && list.indexOf(name) === index
+            );
 
-            image.className = "haleel-application-icon-image";
-            image.alt = "";
-            image.setAttribute("aria-hidden", "true");
+            // A mask, not an <img>: the icon then takes any colour
+            // (Haleel Settings > Text on Accent). Each candidate is tried
+            // with a throwaway Image until one exists.
+            const icon = document.createElement("span");
 
-            image.src = this.getIconPath(iconName);
+            icon.className = "haleel-application-icon";
+            icon.setAttribute("aria-hidden", "true");
 
-            image.onerror = () => {
-                image.onerror = null;
-                image.src = this.getIconPath(this.defaultIcon);
+            const tryCandidate = (index) => {
+                if (index >= candidates.length) return;
+
+                const url = this.getIconPath(candidates[index]);
+                const probe = new Image();
+
+                probe.onload = () => {
+                    icon.style.setProperty("--haleel-icon", `url("${url}")`);
+                };
+                probe.onerror = () => tryCandidate(index + 1);
+                probe.src = url;
             };
 
-            iconContainer.replaceChildren(image);
+            tryCandidate(0);
+
+            iconContainer.replaceChildren(icon);
         });
+    },
+
+    /**
+     * Turn "Shopping Cart" / "shopping_cart" / "ShoppingCart.svg"
+     * into a Lucide file name ("shopping-cart"). Empty when unset.
+     */
+    normalizeIconName(value) {
+        return String(value || "")
+            .trim()
+            .replace(/\.svg$/i, "")
+            .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
     },
 
     /**
@@ -350,33 +395,65 @@ frappe.haleel.launcher = {
         this.eventsRegistered = true;
     },
 
+    /**
+     * Calendar · ToDo · Bell next to the profile button, and the phone-only
+     * Calendar / My ToDos entries in the profile menu.
+     */
+    mountHeaderActions() {
+        const container = this.elements.container;
+        const profile = container?.querySelector(".haleel-launcher-profile");
+
+        if (!profile) return;
+
+        const notifications = frappe.haleel.notifications;
+
+        if (!container.querySelector(".haleel-header-slot")) {
+            profile.before(notifications.createSlot());
+        }
+
+        const menu = profile.querySelector(".haleel-profile-menu");
+        const divider = menu?.querySelectorAll(".haleel-profile-menu-divider")[1] || null;
+
+        notifications.addMenuItems(menu, divider, (icon, label, onClick) => {
+            const item = document.createElement("button");
+            const iconWrap = document.createElement("span");
+            const text = document.createElement("span");
+
+            item.type = "button";
+            item.className = "haleel-profile-menu-item";
+            iconWrap.className = "haleel-profile-menu-icon";
+            iconWrap.appendChild(frappe.haleel.icon(icon));
+            text.textContent = label;
+            item.append(iconWrap, text);
+
+            item.addEventListener("click", (event) => {
+                event.stopPropagation();
+                this.closeProfileMenus();
+                onClick();
+            });
+
+            return item;
+        });
+
+        notifications.place();
+    },
+
     handleProfileAction(action) {
         this.closeProfileMenus();
 
         if (action === "profile") {
-            this.openUserProfile();
+            frappe.haleel.profile.openSettings("profile");
             return;
         }
 
-        if (action === "password") {
-            window.location.href = "/update-password";
+        if (action === "branding") {
+            frappe.set_route("Form", "Haleel Settings");
             return;
         }
 
         if (action === "logout") {
             this.logout();
         }
-    },
-
-    openUserProfile() {
-        const user = frappe.session?.user;
-
-        if (!user) {
-            frappe.msgprint("Unable to identify the current user.");
-            return;
-        }
-
-        frappe.set_route("Form", "User", user);
     },
 
     logout() {

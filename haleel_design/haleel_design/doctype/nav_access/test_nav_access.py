@@ -4,7 +4,18 @@
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from haleel_design.api.api import get_navigation
+from haleel_design.api.navigation import (
+	clear_navigation_cache,
+	get_application_for_route,
+	get_application_navigation,
+	get_navigation,
+)
+
+
+# These tests create their own users, groups and items. Without this, Frappe
+# generates sample records for every linked DocType (User -> ... -> all of
+# ERPNext), which needs apps that may not be installed (e.g. Payment Gateway).
+IGNORE_TEST_RECORD_DEPENDENCIES = ["User", "Nav Group", "Nav Item"]
 
 
 def _delete_if_exists(doctype, name):
@@ -34,6 +45,7 @@ class TestGetNavigation(IntegrationTestCase):
 
 	def _cleanup_fixtures(self):
 		frappe.set_user("Administrator")
+		clear_navigation_cache()
 
 		for user in (self.user_a, self.user_b):
 			_delete_if_exists("Nav Access", user)
@@ -215,13 +227,14 @@ class TestGetNavigation(IntegrationTestCase):
 
 	def test_all_visible_items_explicitly_granted(self):
 		group = frappe.get_doc("Nav Group", self.group_name)
-		visible_names = [
-			row.name
+		# _grant_access takes item labels (name1), not row IDs.
+		visible_labels = [
+			row.name1
 			for row in group.navigation_items
 			if row.is_visible and row.destination in ("ToDo", "Note")
 		]
 		# Grant every visible DocType item the test user can open.
-		self._grant_access(self.user_a, visible_names)
+		self._grant_access(self.user_a, visible_labels)
 
 		with self.set_user(self.user_a):
 			result = get_navigation()
@@ -231,13 +244,19 @@ class TestGetNavigation(IntegrationTestCase):
 			["Note", "ToDo"],
 		)
 
-	def test_group_only_row_grants_nothing(self):
+	def test_group_only_row_grants_all_visible_items(self):
+		# A row with no Nav Item means "every visible item in this group"
+		# (the Nav Access dialog saves it this way), still filtered by
+		# the user's own permissions.
 		self._grant_access(self.user_a, [], group_only=True)
 
 		with self.set_user(self.user_a):
 			result = get_navigation()
 
-		self.assertEqual(result, [])
+		self.assertEqual(
+			sorted(self._item_destinations(result)),
+			["Note", "ToDo"],
+		)
 
 	def test_empty_selection_no_rows_for_group(self):
 		# Nav Access exists but workspaces empty
@@ -267,6 +286,7 @@ class TestGetNavigation(IntegrationTestCase):
 
 	def test_inactive_nav_group(self):
 		frappe.db.set_value("Nav Group", self.group_name, "is_active", 0)
+		clear_navigation_cache()
 		self._grant_access(self.user_a, ["_Haleel Item ToDo"])
 
 		with self.set_user(self.user_a):
@@ -375,3 +395,57 @@ class TestGetNavigation(IntegrationTestCase):
 		)
 
 		_delete_if_exists("Nav Access", "Administrator")
+
+	# -----------------------------------------------------------------
+	# Added in Phase 5: cache, app lookups, landing item
+	# -----------------------------------------------------------------
+
+	def test_cache_refreshes_when_nav_group_changes(self):
+		self._grant_access(self.user_a, [], group_only=True)
+
+		with self.set_user(self.user_a):
+			self.assertIn("ToDo", self._item_destinations(get_navigation()))
+
+		# Saving the group (a doc event) must clear the cached navigation.
+		group = frappe.get_doc("Nav Group", self.group_name)
+		for row in group.navigation_items:
+			if row.destination == "ToDo":
+				row.is_visible = 0
+		group.flags.ignore_links = True
+		group.save(ignore_permissions=True)
+
+		with self.set_user(self.user_a):
+			self.assertNotIn("ToDo", self._item_destinations(get_navigation()))
+
+	def test_unknown_application(self):
+		self._grant_access(self.user_a, ["_Haleel Item ToDo"])
+
+		with self.set_user(self.user_a):
+			self.assertIsNone(get_application_navigation("_No Such App", silent=1))
+
+			with self.assertRaises(frappe.PermissionError):
+				get_application_navigation("_No Such App")
+
+	def test_application_for_route(self):
+		self._grant_access(self.user_a, ["_Haleel Item ToDo", "_Haleel Item Note"])
+
+		with self.set_user(self.user_a):
+			found = get_application_for_route('["Form", "ToDo", "TODO-0001"]')
+			self.assertEqual(found["application"], self.group_name)
+
+			# A page in none of the user's apps.
+			self.assertIsNone(get_application_for_route('["List", "Contact"]'))
+
+	def test_first_configured_item_opens_first(self):
+		self._grant_access(self.user_a, ["_Haleel Item Note", "_Haleel Item ToDo"])
+
+		with self.set_user(self.user_a):
+			navigation = get_application_navigation(self.group_name)
+
+		# Row order of the Nav Group decides, not the order access was granted.
+		self.assertEqual(navigation["landing_route"], ["List", "ToDo"])
+		self.assertEqual(
+			[item["destination"] for item in navigation["navigation"]],
+			["ToDo", "Note"],
+		)
+

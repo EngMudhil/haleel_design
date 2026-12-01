@@ -11,7 +11,11 @@ app_license = "mit"
 # ONLY load the desk files for the app
 
 app_include_js = [
+    "/assets/haleel_design/js/haleel_branding.js",
+    "/assets/haleel_design/js/haleel_routing.js",
     "/assets/haleel_design/js/haleel_shell.js",
+    "/assets/haleel_design/js/haleel_profile.js",
+    "/assets/haleel_design/js/haleel_notifications.js",
     "/assets/haleel_design/js/haleel_launcher.js",
     "/assets/haleel_design/js/haleel_navigation.js",
     "/assets/haleel_design/js/haleel_navbar.js",
@@ -19,16 +23,18 @@ app_include_js = [
 ]
 
 
-# Inject CSS to hide Frappe BEFORE it renders
+# Theme variables first, then the styles that use them.
 app_include_css = [
-    "/assets/haleel_design/css/tailwind.bundle.css",
-    "/assets/haleel_design/css/haleel_desk.css",
     "/assets/haleel_design/css/haleel_theme.css",
-    "/assets/haleel_design/css/haleel_components.css",
+    "/assets/haleel_design/css/haleel_desk.css",
 ]
 
 # NO website includes needed because we don't use /home anymore
-web_include_css = []
+# Login page: theme variables + split-panel styles (scoped to body.haleel-login).
+web_include_css = [
+    "/assets/haleel_design/css/haleel_theme.css",
+    "/assets/haleel_design/css/haleel_login.css",
+]
 web_include_js = []
 
 # Force login to go straight to /app
@@ -152,13 +158,36 @@ role_home_page = {
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+# Cached per-user navigation (api/navigation.py) is cleared whenever
+# something that decides what a user can see changes.
+_clear_navigation = "haleel_design.api.navigation.clear_navigation_cache"
+_clear_navigation_events = {
+    "on_update": _clear_navigation,
+    "on_trash": _clear_navigation,
+    "after_rename": _clear_navigation,
+}
+
+doc_events = {
+    doctype: _clear_navigation_events
+    for doctype in (
+        "Nav Access",
+        "Nav Group",
+        "User",
+        "Role",
+        "Custom DocPerm",
+        "Report",
+        "Page",
+    )
+}
+
+# Non-admins cannot change admin-only desk settings on their own User
+# record (see overrides/user.py).
+doc_events["User"] = {
+    **_clear_navigation_events,
+    "validate": "haleel_design.overrides.user.keep_admin_desk_settings",
+}
+
+clear_cache = _clear_navigation
 
 # Scheduled Tasks
 # ---------------
@@ -262,3 +291,21 @@ role_home_page = {
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+# Session Defaults (default Company) are for administrators only.
+override_whitelisted_methods = {
+    "frappe.core.doctype.session_default_settings.session_default_settings.set_session_default_values": (
+        "haleel_design.overrides.user.set_session_default_values"
+    ),
+}
+
+# Branding (Haleel Settings) is sent with the Desk page data.
+extend_bootinfo = "haleel_design.branding.extend_bootinfo"
+
+# The logo letters can come from the default company's abbreviation.
+_clear_branding = "haleel_design.branding.clear_branding_cache"
+for _doctype in ("Company", "Global Defaults"):
+    doc_events.setdefault(_doctype, {})
+    doc_events[_doctype]["on_update"] = _clear_branding
+
+# Brand panel and colours on Frappe's /login page (see login.py).
+update_website_context = "haleel_design.login.update_website_context"

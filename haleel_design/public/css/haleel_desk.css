@@ -1,43 +1,24 @@
-
 /* =========================================================
-   HALEEL DESIGN
-   Complete Desk Stylesheet
-   Version: 1.0
+   HALEEL DESIGN — DESK STYLES
+   Layout and components only. Every colour, font, size and
+   shadow comes from haleel_theme.css (loaded first).
+
+    1. Shell and view switching
+    2. Native Frappe chrome Haleel replaces
+    3. Native Frappe content
+    4. Shared: icons, avatar, profile button, menus
+    5. Launcher
+    6. Application grid
+    7. Navbar
+    8. Navbar dropdowns and "More"
+    9. Brand buttons inside Frappe pages
+   10. Loading and error states
+   11. Responsive
 ========================================================= */
 
 
 /* =========================================================
-   1. DESIGN TOKENS
-========================================================= */
-
-:root {
-    --haleel-primary: #0bb5aa;
-    --haleel-primary-dark: #07958d;
-    --haleel-primary-light: #e8faf7;
-
-    --haleel-navy: #172438;
-    --haleel-navy-hover: #26374f;
-
-    --haleel-text: #17243a;
-    --haleel-muted: #64748b;
-
-    --haleel-white: #ffffff;
-    --haleel-border: #e2e8f0;
-    --haleel-background: #f8fafc;
-
-    --haleel-launcher-ink: #101d38;
-    --haleel-launcher-muted: #64748b;
-
-    --haleel-shadow-sm:
-        0 2px 8px rgba(15, 23, 42, 0.05);
-
-    --haleel-shadow-md:
-        0 8px 24px rgba(15, 23, 42, 0.09);
-}
-
-
-/* =========================================================
-   2. GLOBAL DESK SHELL
+   1. SHELL AND VIEW SWITCHING
 ========================================================= */
 
 .haleel-shell {
@@ -45,6 +26,7 @@
     width: 100%;
     min-height: 100vh;
     background: var(--haleel-background);
+    font-family: var(--haleel-font);
 }
 
 .haleel-launcher,
@@ -54,10 +36,7 @@
 }
 
 #haleel-launcher[hidden],
-#haleel-workspace[hidden] {
-    display: none !important;
-}
-
+#haleel-workspace[hidden],
 #haleel-shell[data-view="loading"] #haleel-launcher,
 #haleel-shell[data-view="loading"] #haleel-workspace {
     display: none !important;
@@ -71,15 +50,25 @@
     display: block !important;
 }
 
-
-/* =========================================================
-   3. REMOVE NATIVE FRAPPE CHROME
-========================================================= */
-
-.main-section > header {
-    display: none !important;
+/* Leaving the launcher: hide the previous page until Frappe
+   has rendered the new one (see haleel_shell.js awaitContent). */
+#haleel-shell[data-awaiting="page"] #body {
+    visibility: hidden !important;
 }
 
+#haleel-shell *,
+#haleel-shell *::before,
+#haleel-shell *::after {
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   2. NATIVE FRAPPE CHROME HALEEL REPLACES
+   (header, sidebar and dock; Haleel has its own navbar)
+========================================================= */
+
+.main-section > header,
 .body-sidebar-container,
 #desk-dock {
     display: none !important;
@@ -97,22 +86,16 @@
 
 
 /* =========================================================
-   4. NATIVE FRAPPE CONTENT
+   3. NATIVE FRAPPE CONTENT
 ========================================================= */
 
 .haleel-content {
     width: 100%;
-    max-width: 100%;
-    min-height: 100vh;
+    min-height: calc(100vh - var(--haleel-navbar-height));
     background: var(--haleel-background);
 }
 
-.haleel-content #body {
-    width: 100%;
-    max-width: 100%;
-    min-height: 100vh;
-}
-
+.haleel-content #body,
 .haleel-content .page-container,
 .haleel-content .layout-main-section-wrapper,
 .haleel-content .layout-main-section {
@@ -120,291 +103,345 @@
     max-width: 100%;
 }
 
-/* Preserve native Frappe page functionality. */
-
 .haleel-content .page-container {
-    padding-bottom: 30px;
+    padding-bottom: var(--haleel-space-6);
 }
 
 
 /* =========================================================
-   5. APPLICATION LAUNCHER BACKGROUND
+   4. SHARED COMPONENTS
+========================================================= */
+
+/* Icon from /assets/haleel_design/icons, coloured by currentColor.
+   Usage: <span class="haleel-icon" style="--haleel-icon: url(...)"> */
+.haleel-icon {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    background-color: currentColor;
+    -webkit-mask: var(--haleel-icon) center / contain no-repeat;
+    mask: var(--haleel-icon) center / contain no-repeat;
+}
+
+/* Keyboard focus, consistent everywhere */
+.haleel-shell :is(button, a, [tabindex]):focus-visible {
+    outline: none;
+    box-shadow: var(--haleel-focus-ring);
+}
+
+/* ---- Avatar ---------------------------------------- */
+
+.haleel-profile-avatar {
+    display: inline-flex;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    overflow: hidden;
+    background: var(--haleel-accent-gradient);
+    color: var(--haleel-on-accent);
+    border-radius: 50%;
+    font-size: 15px;
+    font-weight: var(--haleel-weight-bold);
+}
+
+.haleel-profile-avatar.has-image {
+    background: var(--haleel-surface);
+}
+
+.haleel-profile-avatar-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ---- Profile button -------------------------------- */
+
+.haleel-profile-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 6px 12px 6px 6px;
+    background: var(--haleel-surface);
+    color: var(--haleel-text);
+    border: 1px solid var(--haleel-border);
+    border-radius: var(--haleel-radius-md);
+    font: inherit;
+    cursor: pointer;
+    transition:
+        background var(--haleel-transition),
+        border-color var(--haleel-transition),
+        box-shadow var(--haleel-transition);
+}
+
+.haleel-profile-trigger:hover {
+    background: var(--haleel-surface-hover);
+    border-color: var(--haleel-border-strong);
+}
+
+.haleel-profile-name {
+    max-width: 180px;
+    overflow: hidden;
+    font-size: var(--haleel-text-md);
+    font-weight: var(--haleel-weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.haleel-profile-arrow {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    color: var(--haleel-muted);
+    font-size: 12px;
+    transition: transform var(--haleel-transition);
+}
+
+[aria-expanded="true"] > .haleel-profile-arrow,
+[aria-expanded="true"] > .haleel-navbar-dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+/* ---- Menus (profile, dropdowns, More) --------------- */
+
+.haleel-profile-menu,
+.haleel-navbar-dropdown-menu {
+    position: absolute;
+    z-index: 2000;
+    padding: 6px;
+    background: var(--haleel-surface);
+    color: var(--haleel-text);
+    border: 1px solid var(--haleel-border);
+    border-radius: var(--haleel-radius-md);
+    box-shadow: var(--haleel-shadow-menu);
+    font-family: var(--haleel-font);
+}
+
+.haleel-profile-menu[hidden],
+.haleel-navbar-dropdown-menu[hidden] {
+    display: none !important;
+}
+
+.haleel-profile-menu {
+    top: calc(100% + 8px);
+    right: 0;
+    width: 250px;
+}
+
+.haleel-profile-menu-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+}
+
+.haleel-profile-menu-name {
+    color: var(--haleel-text);
+    font-size: var(--haleel-text-md);
+    font-weight: var(--haleel-weight-bold);
+}
+
+.haleel-profile-menu-caption {
+    color: var(--haleel-muted);
+    font-size: var(--haleel-text-xs);
+}
+
+.haleel-profile-menu-divider {
+    height: 1px;
+    margin: 4px 0;
+    background: var(--haleel-border);
+}
+
+/* Menu rows: profile actions and dropdown links share one look */
+.haleel-profile-menu-item,
+.haleel-navbar-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    background: transparent;
+    color: var(--haleel-text-soft);
+    border: none;
+    border-radius: var(--haleel-radius-sm);
+    font-size: var(--haleel-text-md);
+    font-weight: var(--haleel-weight-medium);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--haleel-transition), color var(--haleel-transition);
+}
+
+.haleel-profile-menu-item:hover,
+.haleel-navbar-dropdown-item:hover,
+.haleel-navbar-dropdown-item:focus {
+    background: var(--haleel-surface-hover);
+    color: var(--haleel-text);
+    text-decoration: none;
+}
+
+.haleel-navbar-dropdown-item.active {
+    background: var(--haleel-surface-active);
+    color: var(--haleel-accent-strong);
+    font-weight: var(--haleel-weight-semibold);
+}
+
+.haleel-profile-menu-icon {
+    display: inline-flex;
+    flex: 0 0 18px;
+    align-items: center;
+    justify-content: center;
+    color: var(--haleel-muted);
+}
+
+.haleel-profile-logout,
+.haleel-profile-logout .haleel-profile-menu-icon {
+    color: var(--haleel-danger);
+}
+
+.haleel-profile-logout:hover {
+    background: var(--haleel-danger-soft);
+    color: var(--haleel-danger);
+}
+
+
+/* =========================================================
+   5. LAUNCHER
 ========================================================= */
 
 #haleel-launcher {
     position: relative;
     isolation: isolate;
-
     width: 100%;
     min-height: 100vh;
-
-    overflow: hidden;
-
-    background:
-        radial-gradient(
-            ellipse at 95% 0%,
-            rgba(91, 231, 218, 0.23) 0%,
-            transparent 38%
-        ),
-        radial-gradient(
-            ellipse at 0% 100%,
-            rgba(111, 235, 219, 0.18) 0%,
-            transparent 35%
-        ),
-        linear-gradient(
-            115deg,
-            #f4fffd 0%,
-            #ffffff 48%,
-            #f1fffc 100%
-        );
+    overflow: hidden;           /* clips the decorative shapes only */
+    background: var(--haleel-launcher-bg);
+    color: var(--haleel-text);
 }
 
-/* Decorative upper-right shape */
-
-#haleel-launcher::before {
-    content: "";
-
-    position: absolute;
-    z-index: -1;
-
-    width: 760px;
-    height: 470px;
-
-    top: -300px;
-    right: -120px;
-
-    border-radius: 0 0 0 75%;
-
-    background: rgba(83, 224, 211, 0.10);
-
-    transform: rotate(8deg);
-
-    pointer-events: none;
-}
-
-/* Decorative lower wave */
-
+/* Decorative shapes */
+#haleel-launcher::before,
 #haleel-launcher::after {
     content: "";
-
     position: absolute;
     z-index: -1;
-
-    width: 120%;
-    height: 230px;
-
-    left: -10%;
-    bottom: -155px;
-
-    border-radius: 50% 50% 0 0;
-
-    background: rgba(81, 224, 209, 0.10);
-
-    transform: rotate(-3deg);
-
+    background: var(--haleel-launcher-shape);
     pointer-events: none;
 }
 
+#haleel-launcher::before {
+    top: -300px;
+    right: -120px;
+    width: 760px;
+    height: 470px;
+    border-radius: 0 0 0 75%;
+    transform: rotate(8deg);
+}
 
-/* =========================================================
-   6. LAUNCHER INNER LAYOUT
-========================================================= */
+#haleel-launcher::after {
+    left: -10%;
+    bottom: -155px;
+    width: 120%;
+    height: 230px;
+    border-radius: 50% 50% 0 0;
+    transform: rotate(-3deg);
+}
 
 #haleel-launcher .haleel-launcher-inner {
     position: relative;
     z-index: 1;
-
+    /* Full width: logo and profile sit near the screen corners.
+       The welcome text and app grid centre themselves. */
     width: 100%;
-    max-width: 1700px;
     min-height: 100vh;
-
-    margin: 0 auto;
-    padding: 30px 4% 90px;
+    margin: 0;
+    padding: 12px clamp(16px, 2.5vw, 40px) 48px;
 }
 
-
-/* =========================================================
-   7. LAUNCHER HEADER
-========================================================= */
+/* ---- Header ----------------------------------------- */
 
 #haleel-launcher .haleel-launcher-header {
-    position: relative;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
-
-    width: 100%;
-    min-height: 64px;
-
-    margin: 0;
+    gap: var(--haleel-space-4);
 }
-
-/* Haleel brand */
 
 .haleel-launcher-brand {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: var(--haleel-space-4);
+}
+
+.haleel-launcher-brand-logo,
+.haleel-navbar-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--haleel-accent-gradient);
+    color: var(--haleel-on-accent);
+    font-weight: var(--haleel-weight-heavy);
+}
+
+/* Uploaded logo: shown as is, on a transparent background */
+.haleel-launcher-brand-logo.has-logo,
+.haleel-navbar-logo.has-logo {
+    width: auto;
+    min-width: 0;
+    flex-basis: auto;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.haleel-logo-image {
+    display: block;
+    width: auto;
+    max-width: 220px;
+    height: 100%;
+    object-fit: contain;
+}
+
+.haleel-navbar-logo .haleel-logo-image {
+    max-width: 160px;
+}
+
+.haleel-launcher-brand-name[hidden] {
+    display: none;
 }
 
 .haleel-launcher-brand-logo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 50px;
-    height: 50px;
-
-    background: linear-gradient(
-        145deg,
-        #0fc5b6,
-        #079b99
-    );
-
-    color: #ffffff;
-
+    width: 44px;
+    height: 44px;
     border-radius: 13px;
-
-    font-size: 27px;
-    font-weight: 800;
-
-    box-shadow:
-        0 5px 12px rgba(8, 166, 155, 0.18);
+    font-size: 26px;
+    box-shadow: var(--haleel-shadow-sm);
 }
 
 .haleel-launcher-brand-name {
-    color: var(--haleel-launcher-ink);
-
-    font-size: 28px;
-    font-weight: 750;
-    letter-spacing: -1px;
+    color: var(--haleel-heading-color);
+    font-size: var(--haleel-text-xl);
+    font-weight: var(--haleel-heading-weight);
+    letter-spacing: var(--haleel-tracking-tight);
 }
-
-
-/* =========================================================
-   8. LAUNCHER WELCOME SECTION
-========================================================= */
-
-.haleel-launcher-welcome {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    width: 100%;
-
-    margin: 75px auto 53px;
-
-    text-align: center;
-}
-
-#haleel-launcher .haleel-launcher-title {
-    margin: 0;
-
-    color: var(--haleel-launcher-ink);
-
-    font-size: clamp(36px, 3.3vw, 54px);
-    font-weight: 800;
-    line-height: 1.2;
-    letter-spacing: -2px;
-}
-
-#haleel-launcher .haleel-launcher-description {
-    margin: 8px 0 0;
-
-    color: var(--haleel-launcher-muted);
-
-    font-size: 27px;
-    font-weight: 550;
-    line-height: 1.5;
-}
-
-.haleel-launcher-accent {
-    display: block;
-
-    width: 111px;
-    height: 6px;
-
-    margin-top: 18px;
-
-    background: linear-gradient(
-        90deg,
-        #09bbaa,
-        #0ac8b6
-    );
-
-    border-radius: 20px;
-}
-
-
-/* =========================================================
-   9. LAUNCHER PROFILE
-========================================================= */
 
 #haleel-launcher .haleel-launcher-profile {
-    position: fixed !important;
-
-    top: 22px;
-    right: 3.7%;
-
-    z-index: 1500;
-
+    position: relative;
     display: flex;
     align-items: center;
-
-    margin: 0 !important;
-    padding: 0 !important;
-
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
 }
-
-/* Shared profile trigger */
-
-.haleel-profile-trigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: 10px;
-
-    min-height: 48px;
-    padding: 7px 13px;
-
-    background: #ffffff;
-    color: var(--haleel-text);
-
-    border: 1px solid var(--haleel-border);
-    border-radius: 12px;
-
-    font: inherit;
-    cursor: pointer;
-
-    transition:
-        background 0.2s ease,
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.haleel-profile-trigger:hover {
-    background: #f8fafc;
-    border-color: #cbd5e1;
-}
-
-/* Launcher profile button */
 
 #haleel-launcher .haleel-launcher-profile-trigger {
-    min-height: 68px;
-    padding: 8px 18px;
-
-    gap: 13px;
-
-    background: rgba(255, 255, 255, 0.96);
-
-    border: 1px solid rgba(226, 232, 240, 0.75);
-    border-radius: 17px;
-
+    min-height: 52px;
+    padding: 5px 14px 5px 5px;
+    gap: 12px;
+    background: var(--haleel-launcher-glass);
+    border-color: var(--haleel-border);
+    border-radius: var(--haleel-radius-lg);
     box-shadow: var(--haleel-shadow-sm);
 }
 
@@ -412,222 +449,60 @@
     box-shadow: var(--haleel-shadow-md);
 }
 
-/* Avatar */
-
-.haleel-profile-avatar {
-    display: inline-flex;
-    flex: 0 0 36px;
-    align-items: center;
-    justify-content: center;
-
-    width: 36px;
-    height: 36px;
-
-    background: var(--haleel-primary);
-    color: #ffffff;
-
-    border-radius: 50%;
-
-    font-size: 15px;
-    font-weight: 700;
-}
-
 #haleel-launcher .haleel-profile-avatar {
-    width: 50px;
-    height: 50px;
-    flex-basis: 50px;
-
-    font-size: 20px;
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+    font-size: 17px;
 }
 
-/* Profile name */
+/* ---- Welcome ---------------------------------------- */
 
-.haleel-profile-name {
-    max-width: 180px;
-    overflow: hidden;
-
-    color: inherit;
-
-    font-size: 14px;
-    font-weight: 600;
-
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* Dropdown arrow */
-
-.haleel-profile-arrow {
-    flex-shrink: 0;
-
-    color: #64748b;
-    font-size: 12px;
-}
-
-
-/* =========================================================
-   10. APPLICATION GRID
-========================================================= */
-
-/*
-   Flex wrapping is intentional.
-   It centers incomplete rows automatically.
-*/
-
-#haleel-launcher .haleel-application-groups {
+.haleel-launcher-welcome {
     display: flex;
-    flex-wrap: wrap;
-
-    justify-content: center;
-    align-items: flex-start;
-
-    width: 100%;
-    max-width: 1050px;
-
-    margin: 0 auto;
-    padding: 0;
-
-    gap: 56px 64px;
-}
-
-/* Application tile */
-
-#haleel-launcher .haleel-application-card {
-    display: flex;
-    flex: 0 0 137px;
-
     flex-direction: column;
     align-items: center;
-
-    width: 137px;
-    min-height: auto;
-
-    padding: 0;
-    gap: 11px;
-
-    background: transparent;
-
-    border: none;
-    border-radius: 0;
-
-    box-shadow: none;
-
+    margin: 4px auto clamp(20px, 3vh, 28px);
     text-align: center;
-
-    cursor: pointer;
-
-    transition: transform 0.22s ease;
 }
 
-#haleel-launcher .haleel-application-card:hover {
-    transform: translateY(-6px);
-
-    background: transparent;
-    border: none;
-    box-shadow: none;
-}
-
-#haleel-launcher .haleel-application-card:focus-visible {
-    outline: 3px solid rgba(11, 181, 170, 0.45);
-    outline-offset: 7px;
-    border-radius: 12px;
-}
-
-
-/* =========================================================
-   11. APPLICATION ICONS
-========================================================= */
-
-#haleel-launcher .haleel-application-card-icon {
-    display: flex;
-    flex: 0 0 104px;
-
-    align-items: center;
-    justify-content: center;
-
-    width: 104px;
-    height: 104px;
-
-    padding: 0;
-
-    background: linear-gradient(
-        145deg,
-        #16c7b6,
-        #079e9c
-    );
-
-    color: #ffffff;
-
-    border: none;
-    border-radius: 24px;
-
-    box-shadow:
-        0 5px 12px rgba(15, 23, 42, 0.08);
-
-    transition:
-        transform 0.22s ease,
-        box-shadow 0.22s ease;
-}
-
-#haleel-launcher .haleel-application-card:hover
-.haleel-application-card-icon {
-    transform: scale(1.045);
-
-    box-shadow:
-        0 9px 20px rgba(15, 23, 42, 0.13);
-}
-
-/* Lucide SVG */
-
-#haleel-launcher .haleel-application-icon-image {
-    display: block;
-
-    width: 53px;
-    height: 53px;
-
-    object-fit: contain;
-
-    filter: brightness(0) invert(1);
-}
-
-
-/* =========================================================
-   12. APPLICATION TITLES
-========================================================= */
-
-#haleel-launcher .haleel-application-card-title {
-    display: block;
-
-    width: 100%;
-
-    color: var(--haleel-launcher-ink);
-
-    font-size: 23px;
-    font-weight: 700;
-    line-height: 1.35;
-
-    text-align: center;
-
+#haleel-launcher .haleel-launcher-title {
+    margin: 0;
+    color: var(--haleel-heading-color);
+    font-size: var(--haleel-text-display);
+    font-weight: var(--haleel-heading-weight);
+    line-height: 1.2;
+    letter-spacing: var(--haleel-tracking-tight);
     overflow-wrap: anywhere;
 }
 
+#haleel-launcher .haleel-launcher-description {
+    margin: var(--haleel-space-2) 0 0;
+    color: var(--haleel-muted);
+    font-size: var(--haleel-text-lead);
+    font-weight: var(--haleel-weight-regular);
+    line-height: 1.5;
+}
 
-/* =========================================================
-   13. EMPTY STATE
-========================================================= */
+.haleel-launcher-accent {
+    display: block;
+    width: 64px;
+    height: 4px;
+    margin-top: 14px;
+    background: var(--haleel-accent-gradient);
+    border-radius: 999px;
+}
 
 #haleel-launcher .haleel-launcher-empty {
     width: 100%;
     padding: 60px 20px;
-
     text-align: center;
 }
 
 .haleel-launcher-empty-title {
     color: var(--haleel-text);
-
     font-size: 20px;
-    font-weight: 650;
+    font-weight: var(--haleel-weight-semibold);
 }
 
 .haleel-launcher-empty-description {
@@ -636,666 +511,1481 @@
 
 
 /* =========================================================
-   14. NAVIGATION CONTAINER
+   6. APPLICATION GRID
+========================================================= */
+
+/* A real grid: up to 6 tiles per row, the block is centred and rows
+   fill from the left, so the last row lines up under the first. */
+#haleel-launcher .haleel-application-groups {
+    --haleel-grid-gap: 28px 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, var(--haleel-app-tile));
+    justify-content: center;
+    align-items: start;
+    max-width: calc(6 * var(--haleel-app-tile) + 5 * 40px);
+    margin: 0 auto;
+    padding: 0;
+    gap: var(--haleel-grid-gap);
+}
+
+#haleel-launcher .haleel-application-card {
+    display: flex;
+    flex: 0 0 var(--haleel-app-tile);
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: var(--haleel-app-tile);
+    padding: 10px 4px;
+    background: transparent;
+    color: var(--haleel-text);
+    border: none;
+    border-radius: var(--haleel-radius-lg);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition: transform var(--haleel-transition), background var(--haleel-transition);
+}
+
+#haleel-launcher .haleel-application-card:hover {
+    transform: translateY(-4px);
+}
+
+#haleel-launcher .haleel-application-card:active {
+    transform: translateY(-1px);
+}
+
+#haleel-launcher .haleel-application-card-icon {
+    display: flex;
+    flex: 0 0 var(--haleel-app-icon);
+    align-items: center;
+    justify-content: center;
+    width: var(--haleel-app-icon);
+    height: var(--haleel-app-icon);
+    background: var(--haleel-accent-gradient);
+    color: var(--haleel-on-accent);
+    border-radius: calc(var(--haleel-app-icon) * 0.24);
+    box-shadow: var(--haleel-shadow-sm);
+    transition: transform var(--haleel-transition), box-shadow var(--haleel-transition);
+}
+
+#haleel-launcher .haleel-application-card:hover .haleel-application-card-icon {
+    transform: scale(1.04);
+    box-shadow: var(--haleel-shadow-md);
+}
+
+/* Lucide icon as a mask, coloured with --haleel-on-accent */
+#haleel-launcher .haleel-application-icon {
+    display: block;
+    width: 52%;
+    height: 52%;
+    background-color: var(--haleel-on-accent);
+    -webkit-mask: var(--haleel-icon) center / contain no-repeat;
+    mask: var(--haleel-icon) center / contain no-repeat;
+}
+
+#haleel-launcher .haleel-application-card-title {
+    display: block;
+    width: 100%;
+    color: var(--haleel-text);
+    font-size: var(--haleel-text-tile);
+    font-weight: var(--haleel-weight-semibold);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   7. NAVBAR
 ========================================================= */
 
 .haleel-navigation {
     position: sticky;
     top: 0;
-
     z-index: 1000;
-
     width: 100%;
-    min-height: 76px;
-
-    background: var(--haleel-navy);
+    background: var(--haleel-brand);
 }
-
-
-/* =========================================================
-   15. HORIZONTAL NAVBAR
-========================================================= */
 
 .haleel-navbar {
     display: flex;
     align-items: center;
-
-    gap: 24px;
-
+    gap: var(--haleel-space-5);
     width: 100%;
-    min-height: 76px;
-
-    padding: 0 24px;
-
-    background: var(--haleel-navy);
-    color: #ffffff;
+    min-height: var(--haleel-navbar-height);
+    padding: 0 var(--haleel-space-5);
+    background: var(--haleel-brand);
+    color: var(--haleel-on-brand);
+    font-family: var(--haleel-font);
 }
 
-/* H logo */
-
 .haleel-navbar-logo {
-    display: flex;
-    flex: 0 0 44px;
-
-    align-items: center;
-    justify-content: center;
-
-    width: 44px;
-    height: 44px;
-
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
     padding: 0;
-
-    background: var(--haleel-primary);
-    color: #ffffff;
-
     border: none;
-    border-radius: 12px;
-
-    font-size: 25px;
-    font-weight: 800;
-
+    border-radius: var(--haleel-radius-md);
+    font-size: 23px;
     cursor: pointer;
-
-    transition: background 0.2s ease;
+    transition: filter var(--haleel-transition);
 }
 
 .haleel-navbar-logo:hover {
-    background: var(--haleel-primary-dark);
+    filter: brightness(1.08);
 }
 
-/* Navigation links */
-
+/* Links take the free space; whatever does not fit goes to "More". */
 .haleel-navbar-links {
     display: flex;
-    flex: 0 1 auto;
-
+    flex: 1 1 auto;
     align-items: center;
-
-    gap: 6px;
-
+    gap: var(--haleel-space-1);
     min-width: 0;
-    height: 76px;
 }
 
 .haleel-navbar-link {
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
-    justify-content: center;
-
-    min-height: 42px;
-
-    padding: 0 13px;
-
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 12px;
     background: transparent;
-    color: #dbe4f0;
-
+    color: var(--haleel-on-brand-muted);
     border: 1px solid transparent;
-    border-radius: 8px;
-
-    font-size: 14px;
-    font-weight: 600;
-
+    border-radius: var(--haleel-radius-sm);
+    font: inherit;
+    font-size: var(--haleel-text-md);
+    font-weight: var(--haleel-weight-semibold);
     white-space: nowrap;
-
+    text-decoration: none;
     cursor: pointer;
-
-    transition:
-        background 0.2s ease,
-        color 0.2s ease;
+    transition: background var(--haleel-transition), color var(--haleel-transition);
 }
 
 .haleel-navbar-link:hover,
+.haleel-navbar-link:focus,
 .haleel-navbar-link.active {
-    background: var(--haleel-navy-hover);
-    color: #ffffff;
+    background: var(--haleel-brand-hover);
+    color: var(--haleel-on-brand);
+    text-decoration: none;
 }
 
 .haleel-navbar-link.active {
-    border-color: #40536d;
+    border-color: var(--haleel-brand-active-border);
 }
 
-/* Flexible space */
-
-.haleel-navbar-spacer {
-    flex: 1 1 auto;
-    min-width: 8px;
-}
-
-
-/* =========================================================
-   16. REPORTS DROPDOWN
-========================================================= */
-
-.haleel-navbar-dropdown {
-    position: relative;
-
-    display: flex;
-    align-items: center;
-}
-
-.haleel-navbar-dropdown-trigger {
-    gap: 9px;
-}
-
-.haleel-navbar-dropdown-arrow {
-    color: #aebed0;
-    font-size: 12px;
-}
-
-.haleel-navbar-dropdown-menu {
-    position: absolute;
-
-    top: calc(100% + 8px);
-    left: 0;
-
-    z-index: 1100;
-
-    min-width: 220px;
-    max-height: 420px;
-
-    overflow-y: auto;
-
-    padding: 7px;
-
-    background: #ffffff;
-    color: var(--haleel-text);
-
-    border: 1px solid var(--haleel-border);
-    border-radius: 10px;
-
-    box-shadow:
-        0 12px 30px rgba(0, 0, 0, 0.18);
-}
-
-.haleel-navbar-dropdown-menu[hidden] {
+.haleel-navbar-link[hidden] {
     display: none !important;
 }
 
-.haleel-navbar-dropdown-item {
-    display: block;
-
-    width: 100%;
-
-    padding: 11px 13px;
-
-    background: transparent;
-    color: #243247;
-
-    border: none;
-    border-radius: 7px;
-
-    font-size: 14px;
-    text-align: left;
-
-    cursor: pointer;
-}
-
-.haleel-navbar-dropdown-item:hover {
-    background: #f1f5f9;
-    color: var(--haleel-primary);
-}
-
-
-/* =========================================================
-   17. NAVBAR PROFILE
-========================================================= */
-
+/* Navbar profile: same component, on the brand colour */
 .haleel-navbar-profile {
     position: relative;
-
     display: flex;
     flex: 0 0 auto;
-
     align-items: center;
 }
 
-/* Navbar profile button */
-
 .haleel-navbar-profile-trigger {
+    min-height: 44px;
     background: transparent;
-    color: #ffffff;
-
-    border-color: rgba(255, 255, 255, 0.15);
+    color: var(--haleel-on-brand);
+    border-color: rgba(255, 255, 255, 0.16);
 }
 
 .haleel-navbar-profile-trigger:hover {
     background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.26);
 }
 
 .haleel-navbar-profile-trigger .haleel-profile-arrow {
-    color: #cbd5e1;
+    color: var(--haleel-on-brand-muted);
+}
+
+.haleel-navbar-profile-trigger .haleel-profile-avatar {
+    flex-basis: 32px;
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
 }
 
 
 /* =========================================================
-   18. PROFILE DROPDOWN MENU
+   8. NAVBAR DROPDOWNS AND "MORE"
 ========================================================= */
 
-.haleel-profile-menu {
-    position: absolute;
-
-    top: calc(100% + 9px);
-    right: 0;
-
-    z-index: 2000;
-
-    width: 245px;
-
-    padding: 7px;
-
-    background: #ffffff;
-    color: var(--haleel-text);
-
-    border: 1px solid var(--haleel-border);
-    border-radius: 12px;
-
-    box-shadow:
-        0 12px 32px rgba(15, 23, 42, 0.14);
+.haleel-navbar-dropdown {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
 }
 
-.haleel-profile-menu[hidden] {
+.haleel-navbar-dropdown[hidden] {
     display: none !important;
 }
 
-.haleel-profile-menu-heading {
-    display: flex;
-    flex-direction: column;
-
-    gap: 4px;
-
-    padding: 12px;
-}
-
-.haleel-profile-menu-name {
-    color: var(--haleel-text);
-
-    font-size: 14px;
-    font-weight: 700;
-}
-
-.haleel-profile-menu-caption {
-    color: var(--haleel-muted);
+.haleel-navbar-dropdown-arrow {
+    width: 14px;
+    height: 14px;
+    color: var(--haleel-on-brand-muted);
     font-size: 12px;
+    transition: transform var(--haleel-transition);
 }
 
-.haleel-profile-menu-divider {
-    height: 1px;
-
-    margin: 5px 0;
-
-    background: var(--haleel-border);
+.haleel-navbar-dropdown-menu {
+    top: calc(100% + 8px);
+    left: 0;
+    min-width: 230px;
+    max-height: min(440px, 70vh);
+    overflow-y: auto;
 }
 
-.haleel-profile-menu-item {
-    display: flex;
-    align-items: center;
-
-    gap: 11px;
-
-    width: 100%;
-
-    padding: 11px 12px;
-
-    background: transparent;
-    color: #334155;
-
-    border: none;
-    border-radius: 8px;
-
-    font-size: 13px;
-    text-align: left;
-
-    cursor: pointer;
+/* "More" sits at the right end, so its menu opens leftwards */
+.haleel-navbar-more .haleel-navbar-dropdown-menu {
+    right: 0;
+    left: auto;
 }
 
-.haleel-profile-menu-item:hover {
-    background: #f1f5f9;
-}
-
-.haleel-profile-menu-icon {
-    display: inline-flex;
-    flex: 0 0 18px;
-
-    align-items: center;
-    justify-content: center;
-
-    color: #64748b;
-}
-
-.haleel-profile-logout {
-    color: #dc2626;
-}
-
-.haleel-profile-logout .haleel-profile-menu-icon {
-    color: #dc2626;
-}
-
-.haleel-profile-logout:hover {
-    background: #fef2f2;
+/* Group title inside "More" (e.g. Reports) */
+.haleel-navbar-menu-label {
+    padding: 10px 12px 4px;
+    color: var(--haleel-muted);
+    font-size: var(--haleel-text-xs);
+    font-weight: var(--haleel-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
 }
 
 
 /* =========================================================
-   19. LOADING AND ERROR STATES
+   9. BRAND BUTTONS INSIDE FRAPPE PAGES
+   Primary actions (Save, Add Item, ...) use the brand colour.
+   Other Frappe buttons stay native.
+========================================================= */
+
+#haleel-workspace :is(.btn-primary, .btn-dark, .es-button.primary-action) {
+    background-color: var(--haleel-brand) !important;
+    border-color: var(--haleel-brand) !important;
+    color: var(--haleel-on-brand) !important;
+}
+
+#haleel-workspace :is(.btn-primary, .btn-dark, .es-button.primary-action):hover {
+    background-color: var(--haleel-brand-hover) !important;
+    border-color: var(--haleel-brand-hover) !important;
+}
+
+/* Frappe's solid buttons everywhere, including its own windows
+   (e.g. Save in Settings). Coloured variants (red = danger) stay. */
+.es-button.primary-action,
+.es-button[data-variant="solid"]:not([data-theme]),
+.es-button[data-variant="solid"][data-theme="gray"] {
+    background-color: var(--haleel-brand) !important;
+    border-color: var(--haleel-brand) !important;
+    color: var(--haleel-on-brand) !important;
+}
+
+.es-button.primary-action:hover,
+.es-button[data-variant="solid"]:not([data-theme]):hover,
+.es-button[data-variant="solid"][data-theme="gray"]:hover {
+    background-color: var(--haleel-brand-hover) !important;
+    border-color: var(--haleel-brand-hover) !important;
+}
+
+
+/* =========================================================
+   10. LOADING AND ERROR STATES
 ========================================================= */
 
 .haleel-launcher-loading,
 .haleel-launcher-error {
     padding: 40px 20px;
-
     color: var(--haleel-muted);
-
     text-align: center;
 }
 
 .haleel-launcher-retry {
-    margin-top: 12px;
-
+    margin-top: var(--haleel-space-3);
     padding: 9px 18px;
-
-    background: var(--haleel-primary);
-    color: #ffffff;
-
+    background: var(--haleel-brand);
+    color: var(--haleel-on-brand);
     border: none;
-    border-radius: 8px;
-
+    border-radius: var(--haleel-radius-sm);
+    font: inherit;
     cursor: pointer;
-
-    transition: background 0.2s ease;
+    transition: background var(--haleel-transition);
 }
 
 .haleel-launcher-retry:hover {
-    background: var(--haleel-primary-dark);
+    background: var(--haleel-brand-hover);
 }
 
 
 /* =========================================================
-   20. RESPONSIVE — TABLETS
+   11. RESPONSIVE
 ========================================================= */
 
-@media (max-width: 1200px) {
-
-    #haleel-launcher .haleel-application-groups {
-        max-width: 850px;
-        gap: 45px 45px;
-    }
-
-    .haleel-navbar {
-        gap: 12px;
-        padding: 0 16px;
-    }
-
-    .haleel-navbar-links {
-        gap: 2px;
-    }
-
-    .haleel-navbar-link {
-        padding: 0 9px;
-        font-size: 13px;
-    }
-}
-
-
-/* =========================================================
-   21. RESPONSIVE — SMALL TABLETS
-========================================================= */
-
-@media (max-width: 900px) {
-
-    #haleel-launcher .haleel-launcher-inner {
-        padding-left: 24px;
-        padding-right: 24px;
+/* Short desktop screens: keep the grid visible without scrolling */
+@media (min-width: 761px) and (max-height: 800px) {
+    :root {
+        --haleel-app-icon: 76px;
     }
 
     .haleel-launcher-welcome {
-        margin-top: 65px;
+        margin-top: 0;
+        margin-bottom: 20px;
     }
 
-    #haleel-launcher .haleel-launcher-title {
-        font-size: 40px;
-    }
-
-    #haleel-launcher .haleel-launcher-description {
-        font-size: 22px;
+    #haleel-launcher .haleel-application-groups {
+        gap: 24px 44px;
     }
 }
 
-
-/* =========================================================
-   22. RESPONSIVE — MOBILE NAVBAR
-========================================================= */
-
-@media (max-width: 760px) {
-
+@media (max-width: 1100px) {
     .haleel-navbar {
-        flex-wrap: wrap;
-
-        gap: 10px;
-
-        padding: 12px;
+        gap: var(--haleel-space-3);
+        padding: 0 var(--haleel-space-4);
     }
 
-    .haleel-navbar-links {
-        order: 3;
+    .haleel-navbar-link {
+        padding: 0 10px;
+        font-size: var(--haleel-text-sm);
+    }
+}
 
-        flex: 1 1 100%;
+@media (max-width: 760px) {
+    :root {
+        --haleel-navbar-height: 60px;
+        --haleel-app-icon: 72px;
+        --haleel-app-tile: 112px;
+    }
 
-        height: auto;
+    .haleel-navbar {
+        gap: var(--haleel-space-2);
+        padding: 0 var(--haleel-space-3);
+    }
 
-        overflow-x: auto;
+    /* Avatar only, the name needs the room for links */
+    .haleel-navbar-profile-trigger .haleel-profile-name,
+    .haleel-navbar-profile-trigger .haleel-profile-arrow {
+        display: none;
+    }
 
-        padding-bottom: 4px;
+    .haleel-navbar-profile-trigger {
+        padding: 4px;
     }
 
     .haleel-navbar-dropdown-menu {
         position: fixed;
-
-        top: auto;
-        left: 12px;
-        right: 12px;
+        top: calc(var(--haleel-navbar-height) + 4px);
+        left: var(--haleel-space-3);
+        right: var(--haleel-space-3);
+        min-width: 0;
     }
 
     .haleel-profile-menu {
         max-width: calc(100vw - 24px);
     }
 
-    #haleel-launcher .haleel-launcher-profile {
-        top: 16px;
-        right: 16px;
-    }
-
-    #haleel-launcher .haleel-launcher-inner {
-        padding-top: 22px;
-    }
-
-    .haleel-launcher-brand-name {
-        font-size: 21px;
-    }
-
-    .haleel-launcher-brand-logo {
-        width: 43px;
-        height: 43px;
-        font-size: 23px;
-    }
-
-    .haleel-launcher-welcome {
-        margin-top: 90px;
-        margin-bottom: 45px;
-    }
-
-    #haleel-launcher .haleel-launcher-title {
-        font-size: 35px;
-        letter-spacing: -1px;
-    }
-
-    #haleel-launcher .haleel-launcher-description {
-        font-size: 18px;
-    }
-
-    #haleel-launcher .haleel-application-groups {
-        gap: 35px 25px;
-    }
-
-    #haleel-launcher .haleel-application-card {
-        flex-basis: 115px;
-        width: 115px;
-    }
-
-    #haleel-launcher .haleel-application-card-icon {
-        flex-basis: 88px;
-
-        width: 88px;
-        height: 88px;
-
-        border-radius: 21px;
-    }
-
-    #haleel-launcher .haleel-application-icon-image {
-        width: 45px;
-        height: 45px;
-    }
-
-    #haleel-launcher .haleel-application-card-title {
-        font-size: 18px;
-    }
-}
-
-
-/* =========================================================
-   23. RESPONSIVE — SMALL MOBILE
-========================================================= */
-
-@media (max-width: 420px) {
-
-    .haleel-launcher-brand-name {
-        font-size: 18px;
-    }
-
-    #haleel-launcher .haleel-launcher-profile {
-        right: 10px;
-    }
-
     #haleel-launcher .haleel-launcher-profile-trigger {
-        gap: 5px;
-        padding: 4px 6px;
+        min-height: 52px;
+        padding: 4px 12px 4px 4px;
+    }
+
+    #haleel-launcher .haleel-profile-avatar {
+        flex-basis: 40px;
+        width: 40px;
+        height: 40px;
+        font-size: 17px;
     }
 
     #haleel-launcher .haleel-profile-name {
-        max-width: 90px;
-        font-size: 12px;
+        max-width: 120px;
+    }
+
+    .haleel-launcher-brand-logo {
+        width: 42px;
+        height: 42px;
+        font-size: 22px;
     }
 
     #haleel-launcher .haleel-application-groups {
-        gap: 30px 15px;
+        gap: 24px 16px;
     }
 
+    #haleel-launcher .haleel-application-card-title {
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 420px) {
+    #haleel-launcher .haleel-profile-name {
+        display: none;
+    }
+
+    #haleel-launcher .haleel-launcher-profile-trigger {
+        padding: 4px;
+    }
+
+    #haleel-launcher .haleel-application-groups {
+        gap: 20px 8px;
+    }
+}
+
+/* Frappe's page-header ☰ opens Frappe's own sidebar, which Haleel
+   replaces with the navbar. On phones it also locked page scrolling
+   while that hidden sidebar was "open", so it is removed. */
+#haleel-workspace .sidebar-toggle-btn.navbar-brand {
+    display: none !important;
+}
+
+/* Frappe Settings window on phones and small tablets (up to the
+   iPad Mini / portrait tablets): tabs become a scrollable row above
+   the content instead of a fixed 14rem column beside it, which
+   leaves too little room below ~992px. */
+@media (max-width: 991px) {
+    .settings-dialog-wrapper .modal-dialog {
+        max-width: calc(100vw - 16px);
+        margin: 8px auto;
+    }
+
+    .settings-dialog-wrapper .modal-content {
+        height: calc(100dvh - 16px);
+    }
+
+    /* min-width: 0 stops the window from growing to its widest
+       content (the theme previews) and running off the screen. */
+    .settings-dialog-wrapper .modal-body.settings-dialog-body,
+    .settings-dialog-wrapper .settings-dialog {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .settings-dialog-wrapper .settings-dialog {
+        flex-direction: column;
+    }
+
+    .settings-dialog-wrapper .theme-card,
+    .settings-dialog-wrapper .theme-preview-container,
+    .settings-dialog-wrapper .theme-preview-frame {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    /* Nothing scrolls sideways inside a tab */
+    .settings-dialog-wrapper .settings-dialog-panel-body {
+        overflow-x: hidden;
+    }
+
+    /* Profile: photo + name, then "Change Password" on its own line */
+    .settings-dialog-wrapper :has(> .profile-avatar-upload) {
+        flex-wrap: wrap;
+        row-gap: 12px;
+    }
+
+    .settings-dialog-wrapper .change-password-btn {
+        margin-left: 0 !important;
+    }
+
+    /* Two-column field groups become one column, all fields equal width */
+    .settings-dialog-wrapper .form-column {
+        flex: 0 0 100%;
+        width: 100%;
+        max-width: 100%;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .settings-dialog-wrapper .form-section .section-body,
+    .settings-dialog-wrapper .form-section > .row {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    /* Save sits on its own line under the description: full width */
+    .settings-dialog-wrapper .settings-dialog-panel-actions {
+        width: 100%;
+    }
+
+    .settings-dialog-wrapper .settings-dialog-panel-actions > * {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+
+    .settings-dialog-wrapper .settings-dialog-sidebar {
+        width: 100%;
+        padding: 6px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        border-radius: var(--haleel-radius-md) var(--haleel-radius-md) 0 0;
+    }
+
+    .settings-dialog-wrapper .settings-dialog-group-header {
+        display: none;
+    }
+
+    .settings-dialog-wrapper .settings-dialog-tab-list,
+    .settings-dialog-wrapper .settings-dialog-tab-group {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        padding: 0;
+    }
+
+    .settings-dialog-wrapper .settings-dialog-tab-group {
+        display: flex;
+        gap: 3px;
+    }
+
+    .settings-dialog-wrapper .settings-dialog-tab-item {
+        width: auto;
+        flex: 0 0 auto;
+        padding: 0 10px;
+        white-space: nowrap;
+    }
+
+    .settings-dialog-wrapper .settings-dialog-panels,
+    .settings-dialog-wrapper .settings-dialog-panel,
+    .settings-dialog-wrapper .settings-dialog-panel-body {
+        min-width: 0;
+        min-height: 0;
+        max-width: 100%;
+    }
+
+    /* Appearance: theme and layout cards one per row */
+    .settings-dialog-wrapper .theme-grid,
+    .settings-dialog-wrapper :has(> .theme-card-wrapper) {
+        flex-direction: column;
+        max-width: 100%;
+    }
+
+    .settings-dialog-wrapper .theme-card-wrapper {
+        flex: 0 0 auto;
+        width: 100%;
+    }
+
+    .settings-dialog-wrapper .theme-card-preview {
+        max-height: 120px;
+        overflow: hidden;
+    }
+
+    .settings-dialog-wrapper .settings-dialog-panel {
+        padding: 1rem;
+    }
+
+    /* Header text above, Save / Change Password below */
+    .settings-dialog-wrapper .settings-dialog-panel-header {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .haleel-shell *,
+    .haleel-shell *::before,
+    .haleel-shell *::after {
+        transition: none !important;
+    }
 }
 
 
 /* =========================================================
-   HALEEL LAUNCHER — FIT DESKTOP VIEWPORT
+   12. HALEEL SETTINGS — CUSTOMIZER AND LIVE PREVIEW
+   Fields on the left, preview on the right. The preview (.hp-frame)
+   reads the same theme variables as the real screens; the unsaved
+   palette is set on it inline (haleel_settings.js).
 ========================================================= */
 
-/* Prevent padding from increasing viewport height */
-#haleel-launcher,
-#haleel-launcher *,
-#haleel-launcher *::before,
-#haleel-launcher *::after {
+.haleel-customizer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 46%);
+    gap: var(--haleel-space-5);
+    align-items: start;
+}
+
+.haleel-customizer-fields {
+    min-width: 0;
+}
+
+.haleel-customizer-preview {
+    position: sticky;
+    top: calc(var(--haleel-navbar-height) + 16px);
+    display: flex;
+    flex-direction: column;
+    gap: var(--haleel-space-3);
+    padding: var(--haleel-space-4);
+    background: var(--haleel-surface);
+    color: var(--haleel-text);
+    border: 1px solid var(--haleel-border);
+    border-radius: var(--haleel-radius-lg);
+    box-shadow: var(--haleel-shadow-sm);
+    font-family: var(--haleel-font);
+}
+
+.haleel-customizer-title {
+    font-size: var(--haleel-text-md);
+    font-weight: var(--haleel-weight-bold);
+}
+
+.haleel-customizer-note {
+    color: var(--haleel-muted);
+    font-size: var(--haleel-text-xs);
+}
+
+.haleel-customizer-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--haleel-space-2);
+}
+
+.haleel-customizer-group {
+    display: inline-flex;
+    padding: 2px;
+    background: var(--haleel-surface-hover);
+    border-radius: var(--haleel-radius-sm);
+}
+
+.haleel-customizer-toggle {
+    padding: 4px 10px;
+    background: transparent;
+    color: var(--haleel-muted);
+    border: none;
+    border-radius: 6px;
+    font: inherit;
+    font-size: var(--haleel-text-xs);
+    font-weight: var(--haleel-weight-semibold);
+    cursor: pointer;
+}
+
+.haleel-customizer-toggle.active {
+    background: var(--haleel-surface);
+    color: var(--haleel-text);
+    box-shadow: var(--haleel-shadow-sm);
+}
+
+.haleel-customizer-warning {
+    padding: 8px 10px;
+    background: #fff7ed;
+    color: #9a3412;
+    border: 1px solid #fed7aa;
+    border-radius: var(--haleel-radius-sm);
+    font-size: var(--haleel-text-xs);
+}
+
+[data-theme="dark"] .haleel-customizer-warning {
+    background: rgba(251, 146, 60, 0.12);
+    color: #fdba74;
+    border-color: rgba(251, 146, 60, 0.35);
+}
+
+.haleel-customizer-warnings:empty {
+    display: none;
+}
+
+.haleel-customizer-stage {
+    display: flex;
+    justify-content: center;
+    padding: var(--haleel-space-3);
+    background: var(--haleel-surface-hover);
+    border-radius: var(--haleel-radius-md);
+}
+
+/* ---- The preview frame ----------------------------------- */
+
+.hp-frame {
+    width: 100%;
+    overflow: hidden;
+    background: var(--haleel-background);
+    color: var(--haleel-text);
+    border: 1px solid var(--haleel-border);
+    border-radius: var(--haleel-radius-md);
+    box-shadow: var(--haleel-shadow-md);
+    font-family: var(--haleel-font);
+    font-size: calc(12px * var(--haleel-scale));
+    line-height: 1.35;
+}
+
+.hp-frame.hp-phone {
+    width: 280px;
+}
+
+.hp-frame *,
+.hp-frame *::before,
+.hp-frame *::after {
     box-sizing: border-box;
 }
 
-/* Fit launcher to screen */
-#haleel-launcher {
-    height: 100vh;
-    min-height: 100vh;
-    overflow: hidden;
+/* Logo mark: "H" tile, or the uploaded logo */
+.hp-logo {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: var(--haleel-accent-gradient);
+    color: var(--haleel-on-accent);
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: var(--haleel-weight-heavy);
 }
 
-#haleel-launcher .haleel-launcher-inner {
-    height: 100vh;
-    min-height: 0;
-    padding-top: 20px;
-    padding-bottom: 20px;
+.hp-logo.has-logo {
+    width: auto;
+    background: transparent;
 }
 
-/* Compact welcome section */
-#haleel-launcher .haleel-launcher-welcome {
-    margin-top: 38px;
-    margin-bottom: 35px;
+.hp-logo img {
+    display: block;
+    max-width: 110px;
+    height: 100%;
+    object-fit: contain;
 }
 
-#haleel-launcher .haleel-launcher-title {
-    font-size: 46px;
+.hp-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    background: var(--haleel-accent-gradient);
+    color: var(--haleel-on-accent);
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: var(--haleel-weight-bold);
 }
 
-#haleel-launcher .haleel-launcher-description {
-    font-size: 22px;
+/* ---- Launcher -------------------------------------------- */
+
+.hp-launcher {
+    min-height: 300px;
+    padding: 12px 14px 22px;
+    background: var(--haleel-launcher-bg);
 }
 
-#haleel-launcher .haleel-launcher-accent {
-    margin-top: 13px;
-    height: 5px;
-}
-
-/* Four centered applications per row */
-#haleel-launcher .haleel-application-groups {
-    max-width: 850px;
-    gap: 35px 55px;
-}
-
-/* Compact application tiles */
-#haleel-launcher .haleel-application-card {
-    flex-basis: 137px;
-    width: 137px;
+.hp-launcher-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
 }
 
-#haleel-launcher .haleel-application-card-icon {
-    flex-basis: 88px;
-    width: 88px;
-    height: 88px;
-    border-radius: 21px;
+.hp-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
 }
 
-#haleel-launcher .haleel-application-icon-image {
-    width: 46px;
-    height: 46px;
+.hp-brand-name {
+    overflow: hidden;
+    color: var(--haleel-heading-color);
+    font-size: calc(14px * var(--haleel-scale));
+    font-weight: var(--haleel-heading-weight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-#haleel-launcher .haleel-application-card-title {
-    font-size: 20px;
+.hp-profile {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px 3px 3px;
+    background: var(--haleel-launcher-glass);
+    border: 1px solid var(--haleel-border);
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: var(--haleel-weight-semibold);
 }
 
-/* Short desktop screens */
-@media (min-width: 761px) and (max-height: 800px) {
-    #haleel-launcher .haleel-launcher-welcome {
-        margin-top: 20px;
-        margin-bottom: 22px;
+.hp-welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 18px 0 16px;
+    text-align: center;
+}
+
+.hp-welcome-title {
+    color: var(--haleel-heading-color);
+    font-size: calc(17px * var(--haleel-scale));
+    font-weight: var(--haleel-heading-weight);
+    letter-spacing: var(--haleel-tracking-tight);
+}
+
+.hp-welcome-text {
+    margin-top: 2px;
+    color: var(--haleel-muted);
+    font-size: calc(11px * var(--haleel-scale));
+}
+
+.hp-accent-bar {
+    width: 40px;
+    height: 3px;
+    margin-top: 8px;
+    background: var(--haleel-accent-gradient);
+    border-radius: 999px;
+}
+
+.hp-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, 64px);
+    justify-content: center;
+    gap: 14px 16px;
+}
+
+.hp-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    width: 64px;
+}
+
+.hp-tile-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: var(--haleel-accent-gradient);
+    border-radius: 11px;
+    box-shadow: var(--haleel-shadow-sm);
+}
+
+.hp-tile-icon i {
+    display: block;
+    width: 52%;
+    height: 52%;
+    background-color: var(--haleel-on-accent);
+    -webkit-mask: var(--haleel-icon) center / contain no-repeat;
+    mask: var(--haleel-icon) center / contain no-repeat;
+}
+
+.hp-tile-title {
+    width: 100%;
+    overflow: hidden;
+    font-size: calc(10.5px * var(--haleel-scale));
+    font-weight: var(--haleel-weight-semibold);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hp-phone .hp-profile-name {
+    display: none;
+}
+
+.hp-phone .hp-tiles {
+    grid-template-columns: repeat(auto-fit, 56px);
+}
+
+.hp-phone .hp-tile {
+    width: 56px;
+}
+
+.hp-phone .hp-tile-icon {
+    width: 38px;
+    height: 38px;
+}
+
+/* ---- App: navbar and a sample page ------------------------ */
+
+.hp-navbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 10px;
+    background: var(--haleel-brand);
+    color: var(--haleel-on-brand);
+}
+
+.hp-navbar-logo {
+    width: 26px;
+    height: 26px;
+}
+
+.hp-links {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+}
+
+.hp-link {
+    position: relative;
+    padding: 5px 8px;
+    color: var(--haleel-on-brand-muted);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: calc(11px * var(--haleel-scale));
+    font-weight: var(--haleel-weight-semibold);
+    white-space: nowrap;
+}
+
+.hp-link.active {
+    background: var(--haleel-brand-hover);
+    color: var(--haleel-on-brand);
+    border-color: var(--haleel-brand-active-border);
+}
+
+.hp-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    width: 150px;
+    padding: 4px;
+    background: var(--haleel-surface);
+    border: 1px solid var(--haleel-border);
+    border-radius: 8px;
+    box-shadow: var(--haleel-shadow-menu);
+}
+
+.hp-menu-item {
+    padding: 5px 8px;
+    color: var(--haleel-text-soft);
+    border-radius: 5px;
+    font-weight: var(--haleel-weight-medium);
+}
+
+.hp-menu-item.active {
+    background: var(--haleel-surface-active);
+    color: var(--haleel-accent-strong);
+    font-weight: var(--haleel-weight-semibold);
+}
+
+.hp-navbar-profile {
+    margin-left: auto;
+}
+
+.hp-page {
+    min-height: 190px;
+    padding: 12px 14px;
+}
+
+.hp-page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.hp-page-title {
+    font-size: 13px;
+    font-weight: var(--haleel-weight-bold);
+}
+
+.hp-page-actions {
+    display: inline-flex;
+    gap: 6px;
+}
+
+.hp-btn {
+    padding: 4px 10px;
+    background: var(--haleel-surface);
+    color: var(--haleel-text-soft);
+    border: 1px solid var(--haleel-border);
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: var(--haleel-weight-semibold);
+}
+
+.hp-btn-primary {
+    background: var(--haleel-brand);
+    color: var(--haleel-on-brand);
+    border-color: var(--haleel-brand);
+}
+
+.hp-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+    padding: 12px;
+    background: var(--haleel-surface);
+    border: 1px solid var(--haleel-border);
+    border-radius: 8px;
+}
+
+.hp-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hp-field i {
+    width: 45%;
+    height: 6px;
+    background: var(--haleel-border-strong);
+    border-radius: 3px;
+}
+
+.hp-field b {
+    height: 18px;
+    background: var(--haleel-surface-hover);
+    border-radius: 5px;
+}
+
+.hp-phone .hp-link:not(.active):not(.hp-has-menu) {
+    display: none;
+}
+
+.hp-phone .hp-form {
+    grid-template-columns: 1fr;
+}
+
+@media (max-width: 1199px) {
+    .haleel-customizer {
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    #haleel-launcher .haleel-launcher-title {
-        font-size: 39px;
+    .haleel-customizer-preview {
+        position: static;
+    }
+}
+
+
+/* Monogram (no logo): 2 or 3 letters shrink to fit the tile */
+.haleel-launcher-brand-logo[data-letters="2"] { font-size: 19px; letter-spacing: -0.5px; }
+.haleel-launcher-brand-logo[data-letters="3"] { font-size: 15px; letter-spacing: -0.5px; }
+.haleel-navbar-logo[data-letters="2"] { font-size: 16px; letter-spacing: -0.5px; }
+.haleel-navbar-logo[data-letters="3"] { font-size: 13px; letter-spacing: -0.5px; }
+.hp-logo[data-letters="2"] { font-size: 11px; letter-spacing: -0.3px; }
+.hp-logo[data-letters="3"] { font-size: 9px; letter-spacing: -0.3px; }
+
+
+/* ---- Preview: login page ------------------------------------ */
+
+.hp-login {
+    position: relative;
+    display: flex;
+    min-height: 300px;
+    overflow: hidden;
+    background: var(--haleel-launcher-bg);
+}
+
+.hp-login-panel {
+    position: relative;
+    display: flex;
+    flex: 0 0 42%;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14px;
+    overflow: hidden;
+    background: var(--haleel-accent);
+    color: var(--haleel-login-panel-text);
+}
+
+.hp-login-shape-top,
+.hp-login-shape-bottom {
+    position: absolute;
+    pointer-events: none;
+}
+
+.hp-login-shape-top {
+    top: -40px;
+    right: -50px;
+    width: 150px;
+    height: 110px;
+    border-radius: 0 0 0 80%;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.hp-login-shape-bottom {
+    left: -10%;
+    bottom: -60px;
+    width: 140%;
+    height: 110px;
+    border-radius: 50% 50% 0 0;
+    background: rgba(0, 0, 0, 0.10);
+}
+
+.hp-login-brand,
+.hp-login-copy,
+.hp-login-footer {
+    position: relative;
+}
+
+.hp-login-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: calc(12px * var(--haleel-scale));
+    font-weight: var(--haleel-heading-weight);
+}
+
+.hp-login-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--haleel-accent-strong);
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: var(--haleel-weight-heavy);
+}
+
+.hp-login-mark[data-letters="2"] { font-size: 10px; }
+.hp-login-mark[data-letters="3"] { font-size: 8px; }
+
+.hp-login-logo {
+    max-width: 90px;
+    max-height: 24px;
+    object-fit: contain;
+}
+
+.hp-login-headline {
+    font-size: calc(15px * var(--haleel-scale));
+    font-weight: var(--haleel-heading-weight);
+    line-height: 1.2;
+    letter-spacing: var(--haleel-tracking-tight);
+}
+
+.hp-login-tagline {
+    margin-top: 4px;
+    font-size: calc(10px * var(--haleel-scale));
+    opacity: 0.85;
+}
+
+.hp-login-footer {
+    font-size: 9.5px;
+    opacity: 0.75;
+}
+
+.hp-login-main {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+}
+
+.hp-login-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 100%;
+    max-width: 180px;
+    padding: 12px;
+    background: var(--haleel-surface);
+    border: 1px solid var(--haleel-border);
+    border-radius: 10px;
+    box-shadow: var(--haleel-shadow-md);
+}
+
+.hp-login-title {
+    color: var(--haleel-heading-color);
+    font-size: calc(13px * var(--haleel-scale));
+    font-weight: var(--haleel-heading-weight);
+}
+
+.hp-login-sub {
+    margin-top: -4px;
+    color: var(--haleel-muted);
+    font-size: 9.5px;
+}
+
+.hp-login-forgot {
+    align-self: flex-end;
+    color: var(--haleel-accent-strong);
+    font-size: 9.5px;
+}
+
+.hp-login-btn {
+    text-align: center;
+}
+
+.hp-login-default {
+    justify-content: center;
+    align-items: center;
+    background: #ffffff;
+}
+
+/* Phone: panel becomes a header above the form */
+.hp-phone .hp-login {
+    flex-direction: column;
+}
+
+.hp-phone .hp-login-panel {
+    flex: 0 0 auto;
+    min-height: 74px;
+    justify-content: flex-end;
+    gap: 3px;
+}
+
+.hp-phone .hp-login-headline,
+.hp-phone .hp-login-footer,
+.hp-phone .hp-login-shape-bottom {
+    display: none;
+}
+
+.hp-phone .hp-login-main {
+    align-items: flex-start;
+}
+
+
+/* =========================================================
+   13. HEADER ACTIONS — Calendar · ToDo · Notifications bell
+   (haleel_notifications.js). The bell and its popover are
+   Frappe's own notification centre.
+========================================================= */
+
+.haleel-header-slot {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+}
+
+/* Launcher: sits just left of the profile button */
+#haleel-launcher .haleel-header-slot {
+    margin-left: auto;
+}
+
+.haleel-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.haleel-header-bell {
+    display: inline-flex;
+}
+
+.haleel-header-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: transparent;
+    color: var(--haleel-on-brand-muted);
+    border: 1px solid transparent;
+    border-radius: var(--haleel-radius-md);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--haleel-transition), color var(--haleel-transition);
+}
+
+.haleel-header-icon .haleel-icon {
+    width: 20px;
+    height: 20px;
+}
+
+.haleel-header-icon:hover,
+.haleel-header-icon:focus-visible,
+.haleel-header-icon[aria-expanded="true"] {
+    background: var(--haleel-brand-hover);
+    color: var(--haleel-on-brand);
+    text-decoration: none;
+}
+
+/* On the launcher the icons sit on the light background */
+#haleel-launcher .haleel-header-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--haleel-launcher-glass);
+    color: var(--haleel-text-soft);
+    border-color: var(--haleel-border);
+    box-shadow: var(--haleel-shadow-sm);
+}
+
+#haleel-launcher .haleel-header-icon:hover,
+#haleel-launcher .haleel-header-icon[aria-expanded="true"] {
+    background: var(--haleel-surface);
+    color: var(--haleel-text);
+    box-shadow: var(--haleel-shadow-md);
+}
+
+#haleel-launcher .haleel-header-actions {
+    gap: 8px;
+    margin-right: 12px;
+}
+
+/* Unread / open count */
+.haleel-header-badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    background: var(--haleel-accent);
+    color: var(--haleel-on-accent);
+    border: 2px solid var(--haleel-brand);
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: var(--haleel-weight-bold);
+    line-height: 1;
+}
+
+#haleel-launcher .haleel-header-badge {
+    border-color: var(--haleel-surface);
+}
+
+.haleel-header-badge.hidden {
+    display: none;
+}
+
+/* Frappe's notification popover, in the Haleel look */
+.notifications-popover {
+    font-family: var(--haleel-font);
+}
+
+/* Phone-only entries in the profile menu */
+.haleel-menu-phone-only {
+    display: none !important;
+}
+
+@media (max-width: 760px) {
+    .haleel-header-calendar,
+    .haleel-header-todo {
+        display: none !important;
     }
 
-    #haleel-launcher .haleel-launcher-description {
-        font-size: 19px;
+    .haleel-menu-phone-only {
+        display: flex !important;
     }
 
-    #haleel-launcher .haleel-application-groups {
-        gap: 22px 45px;
+    .haleel-header-icon {
+        width: 36px;
+        height: 36px;
     }
 
-    #haleel-launcher .haleel-application-card-icon {
-        flex-basis: 76px;
-        width: 76px;
-        height: 76px;
-    }
-
-    #haleel-launcher .haleel-application-icon-image {
+    #haleel-launcher .haleel-header-icon {
         width: 40px;
         height: 40px;
     }
+
+    #haleel-launcher .haleel-header-actions {
+        margin-right: 8px;
+    }
 }
 
-/* Workspace theme and native component styles are loaded separately. */
+
+/* ---- Preview: header icons ------------------------------------ */
+
+.hp-header-icons {
+    display: inline-flex;
+    gap: 3px;
+    margin-left: auto;
+    margin-right: 6px;
+}
+
+.hp-header-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    background: var(--haleel-launcher-glass);
+    color: var(--haleel-text-soft);
+    border: 1px solid var(--haleel-border);
+    border-radius: 6px;
+}
+
+.hp-header-icon i {
+    width: 12px;
+    height: 12px;
+    background-color: currentColor;
+    -webkit-mask: var(--haleel-icon) center / contain no-repeat;
+    mask: var(--haleel-icon) center / contain no-repeat;
+}
+
+.hp-header-icon b {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 11px;
+    height: 11px;
+    padding: 0 2px;
+    background: var(--haleel-accent);
+    color: var(--haleel-on-accent);
+    border-radius: 999px;
+    font-size: 7px;
+    line-height: 11px;
+    text-align: center;
+}
+
+.hp-navbar-icons .hp-header-icon {
+    background: transparent;
+    color: var(--haleel-on-brand-muted);
+    border-color: transparent;
+}
+
+.hp-navbar-icons + .hp-navbar-profile {
+    margin-left: 0;
+}
+
+.hp-phone .hp-header-icon:not(:last-child) {
+    display: none;
+}
+
+/* Bell badge: a number in the accent colour, not Frappe's dark dot.
+   Frappe draws .desktop-notification-icon .notification-count as an 8px
+   dot with the number hidden, so these rules are made more specific. */
+.haleel-header-icon.desktop-notification-icon .notification-count.haleel-header-badge {
+    top: 2px;
+    right: 2px;
+    width: auto;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    background-color: var(--haleel-accent);
+    color: var(--haleel-on-accent);
+    border: 2px solid var(--haleel-brand);
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: var(--haleel-weight-bold);
+    line-height: 14px;
+    text-align: center;
+}
+
+#haleel-launcher .haleel-header-icon.desktop-notification-icon .notification-count.haleel-header-badge {
+    border-color: var(--haleel-surface);
+}
+
+.haleel-header-icon.desktop-notification-icon .notification-count.haleel-header-badge.hidden {
+    display: none;
+}
+
+/* Unread: the bell itself takes the accent colour */
+.haleel-header-icon.desktop-notification-icon:has(.notification-count:not(.hidden)) {
+    color: var(--haleel-accent-strong);
+}
+
+.haleel-navigation .haleel-header-icon.desktop-notification-icon:has(.notification-count:not(.hidden)) {
+    color: var(--haleel-on-brand);
+}
+
+/* A gentle ring when a new notification arrives (see haleel_notifications.js) */
+@keyframes haleel-bell-ring {
+    0%, 100% { transform: rotate(0); }
+    20% { transform: rotate(14deg); }
+    40% { transform: rotate(-12deg); }
+    60% { transform: rotate(8deg); }
+    80% { transform: rotate(-4deg); }
+}
+
+.haleel-header-icon.haleel-bell-ringing .haleel-icon {
+    transform-origin: 50% 10%;
+    animation: haleel-bell-ring 0.9s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .haleel-header-icon.haleel-bell-ringing .haleel-icon {
+        animation: none;
+    }
+}

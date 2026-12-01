@@ -443,12 +443,10 @@ frappe.haleel.navigation = {
                     !data.application ||
                     !Array.isArray(data.navigation)
                 ) {
-                    console.warn(
-                        "[Haleel] No authorized application matches route:",
-                        route
-                    );
-
-                    this.displayLauncher();
+                    // The page is not part of any application of
+                    // this user (e.g. My Profile, a linked document).
+                    // Show it anyway instead of the launcher.
+                    this.showOutsideApplication(route);
                     return;
                 }
 
@@ -468,9 +466,119 @@ frappe.haleel.navigation = {
                     error
                 );
 
-                this.displayLauncher();
+                this.showOutsideApplication(route);
             }
         });
+    },
+
+    isDeskHome(route) {
+        const parts = (route || []).filter(
+            (part) => part !== undefined && part !== null && String(part) !== ""
+        );
+
+        if (!parts.length) return true;
+
+        const homePage = frappe.boot?.home_page;
+
+        return (
+            parts.length === 1 &&
+            !!homePage &&
+            String(parts[0]).toLowerCase() === String(homePage).toLowerCase()
+        );
+    },
+
+    // Whether the address bar points below /desk (e.g. /desk/nav-access).
+    urlNamesAPage() {
+        try {
+            return !!frappe.router.get_sub_path();
+        } catch (error) {
+            return false;
+        }
+    },
+
+    // =========================================
+    // PAGES OUTSIDE ANY APPLICATION
+    // =========================================
+
+    /**
+     * Show a page that belongs to none of the user's applications.
+     *
+     * - An application is already open: keep its navbar, so the user
+     *   can go back to it (nothing is highlighted).
+     * - Fresh load with a remembered application the user can still
+     *   open: restore that navbar.
+     * - Otherwise: a minimal navbar (logo + profile).
+     *
+     * Frappe still enforces permissions on the page itself.
+     */
+    showOutsideApplication(route) {
+        if (this.activeApplication && this.navigationData) {
+            this.showWorkspace();
+            this.updateActiveRoute(route);
+            return;
+        }
+
+        let storedApplication = null;
+
+        try {
+            storedApplication = localStorage.getItem(this.storageKey);
+        } catch (error) {
+            storedApplication = null;
+        }
+
+        if (!storedApplication) {
+            this.showStandalone();
+            return;
+        }
+
+        const cached = this.applicationCache[storedApplication];
+
+        if (cached) {
+            this.activateApplication(cached);
+            this.updateActiveRoute(route);
+            return;
+        }
+
+        const requestId = ++this.routeRequest;
+
+        frappe.call({
+            method: "haleel_design.api.navigation.get_application_navigation",
+            // silent: losing access to the remembered app is not an error.
+            args: { application: storedApplication, silent: 1 },
+
+            callback: (response) => {
+                if (requestId !== this.routeRequest) return;
+
+                const data = response.message;
+
+                if (!data?.application || !Array.isArray(data.navigation)) {
+                    this.showStandalone();
+                    return;
+                }
+
+                this.activateApplication(data);
+                this.updateActiveRoute(route);
+            },
+
+            error: () => {
+                if (requestId !== this.routeRequest) return;
+
+                this.showStandalone();
+            }
+        });
+    },
+
+    showStandalone() {
+        this.activeApplication = null;
+        this.navigationData = null;
+
+        frappe.haleel.navbar?.render({
+            application: null,
+            title: "",
+            navigation: []
+        });
+
+        this.showWorkspace();
     },
 
     // =========================================
@@ -511,11 +619,25 @@ frappe.haleel.navigation = {
     handleRouteChange(router) {
         if (!router) return;
 
-        const route = Array.isArray(router.current_route)
+        let route = Array.isArray(router.current_route)
             ? [...router.current_route]
             : [];
 
+        // Frappe's desk home ("/desk" is [""], or its home page
+        // by name) is replaced by the Haleel launcher.
+        if (this.isDeskHome(route)) {
+            route = [];
+        }
+
         this.currentRoute = route;
+
+        // Frappe has not resolved the URL yet (fresh page load):
+        // the route is still empty although the address names a page.
+        // Stay on the loading view and wait for the real route,
+        // instead of flashing the launcher.
+        if (!route.length && this.urlNamesAPage()) {
+            return;
+        }
 
         // Desk root displays the Haleel launcher.
         if (!route.length) {
@@ -608,8 +730,11 @@ frappe.haleel.navigation = {
             return;
         }
 
-        // 5. Resolve application through backend.
-        frappe.haleel.shell.showLoading();
+        // 5. Resolve application through backend. Keep the current
+        // page visible if an application is already open.
+        if (!this.activeApplication) {
+            frappe.haleel.shell.showLoading();
+        }
 
         this.loadApplicationForRoute(route);
     }

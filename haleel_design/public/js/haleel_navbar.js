@@ -24,7 +24,35 @@ frappe.haleel.navbar = {
 
     elements: {},
 
+    // Top-level entries in navbar order: { item, element }.
+    entries: [],
+
+    resizeObserver: null,
+
+    eventsRegistered: false,
+
     initialize() {
+        if (this.eventsRegistered) return;
+
+        // Close menus on a click elsewhere or on Escape.
+        document.addEventListener("click", (event) => {
+            if (
+                !event.target.closest?.(
+                    ".haleel-navbar-dropdown, .haleel-navbar-profile"
+                )
+            ) {
+                this.closeDropdowns();
+            }
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                this.closeDropdowns();
+            }
+        });
+
+        this.eventsRegistered = true;
+
         console.info("[Haleel] Navbar module initialized.");
     },
 
@@ -59,6 +87,9 @@ frappe.haleel.navbar = {
             "H"
         );
 
+        // Brand logo from Haleel Settings (navbar is a dark surface).
+        frappe.haleel.branding?.renderLogo(logo, "dark");
+
         logo.type = "button";
         logo.title = "Return to applications";
         logo.setAttribute("aria-label", "Return to applications");
@@ -81,30 +112,31 @@ frappe.haleel.navbar = {
             "Application navigation"
         );
 
-        data.navigation.forEach((item) => {
+        this.entries = data.navigation.map((item) => {
+            const element = item.type === "dropdown"
+                ? this.createDropdown(item)
+                : this.createNavigationLink(item);
 
-            if (item.type === "dropdown") {
-                navigation.appendChild(
-                    this.createReportsDropdown(item)
-                );
-                return;
-            }
+            navigation.appendChild(element);
 
-            navigation.appendChild(
-                this.createNavigationLink(item)
-            );
-
+            return { item, element };
         });
+
+        // Holds whatever does not fit (see fitLinks).
+        const more = this.createDropdown(
+            { label: __("More"), items: [] },
+            "haleel-navbar-more"
+        );
+
+        more.hidden = true;
+        navigation.appendChild(more);
 
         bar.appendChild(navigation);
 
-        // FLEXIBLE SPACE
-
-        bar.appendChild(
-            this.createElement("div", "haleel-navbar-spacer")
-        );
-
         // USER PROFILE
+
+        // Calendar · ToDo · Bell (haleel_notifications.js moves them in)
+        bar.appendChild(frappe.haleel.notifications.createSlot());
 
         bar.appendChild(this.createUserProfile());
 
@@ -113,12 +145,19 @@ frappe.haleel.navbar = {
         this.elements = {
             container,
             bar,
-            navigation
+            navigation,
+            more,
+            moreMenu: more.querySelector(".haleel-navbar-dropdown-menu")
         };
+
+        this.watchWidth();
+        this.fitLinks();
 
         this.setActiveRoute(
             frappe.router?.current_route || []
         );
+
+        frappe.haleel.notifications.place();
 
         console.info(
             "[Haleel] Navbar rendered:",
@@ -131,30 +170,148 @@ frappe.haleel.navbar = {
     // =========================================
 
     createNavigationLink(item) {
-        const button = this.createElement(
-            "button",
+        const link = this.createRouteLink(
             "haleel-navbar-link",
-            item.label
+            item.label,
+            item.route
         );
 
-        button.type = "button";
-        button.dataset.route = JSON.stringify(item.route || []);
+        link.dataset.route = JSON.stringify(item.route || []);
 
-        button.addEventListener("click", () => {
-            this.navigate(item.route);
-        });
-
-        return button;
+        return link;
     },
 
     // =========================================
-    // REPORTS DROPDOWN
+    // ROUTE LINK
+    // Real <a href="/desk/..."> so the URL shows on hover and
+    // Ctrl/Cmd/middle-click opens a new tab. A plain click is
+    // routed through Frappe without a page reload.
     // =========================================
 
-    createReportsDropdown(item) {
+    createRouteLink(className, label, route) {
+        const link = this.createElement("a", className, label);
+
+        link.href = frappe.haleel.routing
+            ? frappe.haleel.routing.urlFor(route)
+            : "#";
+
+        link.addEventListener("click", (event) => {
+            if (
+                event.button !== 0 ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.altKey
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            this.navigate(route);
+        });
+
+        return link;
+    },
+
+    // =========================================
+    // "MORE" MENU
+    // Links that do not fit on one line move into "More",
+    // starting from the right. Re-checked whenever the navbar
+    // changes width.
+    // =========================================
+
+    watchWidth() {
+        this.resizeObserver?.disconnect();
+
+        if (typeof ResizeObserver !== "function") return;
+
+        let frame = null;
+
+        this.resizeObserver = new ResizeObserver(() => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => this.fitLinks());
+        });
+
+        this.resizeObserver.observe(this.elements.bar);
+
+        // Widths change once the web font has loaded.
+        document.fonts?.ready?.then(() => this.fitLinks());
+    },
+
+    fitLinks() {
+        const { navigation, more, moreMenu } = this.elements;
+
+        if (!navigation || !more || !moreMenu) return;
+
+        const overflows = () =>
+            navigation.scrollWidth > navigation.clientWidth + 1;
+
+        // Start with everything visible.
+        this.entries.forEach(({ element }) => {
+            element.hidden = false;
+        });
+
+        more.hidden = true;
+        moreMenu.replaceChildren();
+
+        if (!overflows()) return;
+
+        more.hidden = false;
+
+        const moved = [];
+
+        for (let index = this.entries.length - 1; index >= 0; index--) {
+            if (!overflows()) break;
+
+            this.entries[index].element.hidden = true;
+            moved.unshift(this.entries[index].item);
+        }
+
+        moved.forEach((item) => {
+            if (item.type !== "dropdown") {
+                moreMenu.appendChild(this.createMenuLink(item));
+                return;
+            }
+
+            // A dropdown inside More: its title, then its items.
+            moreMenu.appendChild(
+                this.createElement(
+                    "div",
+                    "haleel-navbar-menu-label",
+                    item.label || __("Reports")
+                )
+            );
+
+            (item.items || []).forEach((child) => {
+                moreMenu.appendChild(this.createMenuLink(child));
+            });
+        });
+
+        this.setActiveRoute(frappe.router?.current_route || []);
+    },
+
+    createMenuLink(item) {
+        const link = this.createRouteLink(
+            "haleel-navbar-dropdown-item",
+            item.label,
+            item.route
+        );
+
+        link.dataset.route = JSON.stringify(item.route || []);
+
+        return link;
+    },
+
+    // =========================================
+    // DROPDOWN (Reports, custom groups, More)
+    // =========================================
+
+    createDropdown(item, extraClass = "") {
         const wrapper = this.createElement(
             "div",
-            "haleel-navbar-dropdown"
+            `haleel-navbar-dropdown ${extraClass}`.trim()
         );
 
         const trigger = this.createElement(
@@ -171,10 +328,9 @@ frappe.haleel.navbar = {
             item.label || "Reports"
         );
 
-        const arrow = this.createElement(
-            "span",
-            "haleel-navbar-dropdown-arrow",
-            "▾"
+        const arrow = frappe.haleel.icon(
+            "chevron-down",
+            "haleel-navbar-dropdown-arrow"
         );
 
         trigger.append(label, arrow);
@@ -186,23 +342,8 @@ frappe.haleel.navbar = {
 
         menu.hidden = true;
 
-        (item.items || []).forEach((report) => {
-
-            const link = this.createElement(
-                "button",
-                "haleel-navbar-dropdown-item",
-                report.label
-            );
-
-            link.type = "button";
-
-            link.addEventListener("click", () => {
-                this.closeDropdowns();
-                this.navigate(report.route);
-            });
-
-            menu.appendChild(link);
-
+        (item.items || []).forEach((child) => {
+            menu.appendChild(this.createMenuLink(child));
         });
 
         trigger.addEventListener("click", (event) => {
@@ -264,16 +405,18 @@ frappe.haleel.navbar = {
             initial
         );
 
+        // User photo when set (Frappe Settings > Profile).
+        frappe.haleel.profile?.renderAvatar(avatar);
+
         const name = this.createElement(
             "span",
             "haleel-profile-name",
             fullName
         );
 
-        const arrow = this.createElement(
-            "span",
-            "haleel-profile-arrow",
-            "▾"
+        const arrow = frappe.haleel.icon(
+            "chevron-down",
+            "haleel-profile-arrow"
         );
 
         trigger.append(avatar, name, arrow);
@@ -320,21 +463,35 @@ frappe.haleel.navbar = {
 
         menu.appendChild(
             this.createProfileMenuItem(
-                "♙",
+                "user-round-cog",
                 "My Profile & Settings",
                 "profile"
             )
         );
 
-        // Change password
+        // Branding (admins only)
+        if (frappe.haleel.profile?.isAdmin()) {
+            menu.appendChild(
+                this.createProfileMenuItem(
+                    "palette",
+                    __("Haleel Settings"),
+                    "branding"
+                )
+            );
+        }
 
-        menu.appendChild(
-            this.createProfileMenuItem(
-                "♧",
-                "Change Password",
-                "password"
-            )
-        );
+        // Phones: Calendar and My ToDos live here instead of the bar.
+        frappe.haleel.notifications.addMenuItems(menu, null, (icon, label, onClick) => {
+            const item = this.createProfileMenuItem(icon, label, "");
+
+            delete item.dataset.profileAction;
+            item.addEventListener("click", () => {
+                this.closeDropdowns();
+                onClick();
+            });
+
+            return item;
+        });
 
         menu.appendChild(
             this.createElement(
@@ -347,7 +504,7 @@ frappe.haleel.navbar = {
 
         menu.appendChild(
             this.createProfileMenuItem(
-                "↪",
+                "log-out",
                 "Log Out",
                 "logout",
                 true
@@ -409,9 +566,10 @@ frappe.haleel.navbar = {
 
         const iconElement = this.createElement(
             "span",
-            "haleel-profile-menu-icon",
-            icon
+            "haleel-profile-menu-icon"
         );
+
+        iconElement.appendChild(frappe.haleel.icon(icon));
 
         const labelElement = this.createElement(
             "span",
@@ -432,17 +590,12 @@ frappe.haleel.navbar = {
         this.closeDropdowns();
 
         if (action === "profile") {
-            const user = frappe.session?.user;
-
-            if (user) {
-                frappe.set_route("Form", "User", user);
-            }
-
+            frappe.haleel.profile.openSettings("profile");
             return;
         }
 
-        if (action === "password") {
-            window.location.href = "/update-password";
+        if (action === "branding") {
+            frappe.set_route("Form", "Haleel Settings");
             return;
         }
 
@@ -503,10 +656,11 @@ frappe.haleel.navbar = {
     setActiveRoute(currentRoute) {
         if (!this.elements.navigation) return;
 
-        const current = this.normalizeRoute(currentRoute);
+        const current = this.routeTarget(currentRoute);
 
+        // Direct links and dropdown items carry data-route.
         this.elements.navigation
-            .querySelectorAll(".haleel-navbar-link")
+            .querySelectorAll("[data-route]")
             .forEach((link) => {
 
                 let route = [];
@@ -520,22 +674,53 @@ frappe.haleel.navbar = {
                 }
 
                 const active =
+                    !!current &&
                     route.length > 0 &&
-                    this.normalizeRoute(route) === current;
+                    this.routeTarget(route) === current;
 
                 link.classList.toggle("active", active);
 
             });
+
+        // A dropdown is active when one of its items is.
+        this.elements.navigation
+            .querySelectorAll(".haleel-navbar-dropdown")
+            .forEach((dropdown) => {
+                const trigger = dropdown.querySelector(
+                    ".haleel-navbar-dropdown-trigger"
+                );
+
+                trigger?.classList.toggle(
+                    "active",
+                    !!dropdown.querySelector(
+                        ".haleel-navbar-dropdown-item.active"
+                    )
+                );
+            });
     },
 
     // =========================================
-    // ROUTE NORMALIZATION
+    // ROUTE TARGET
+    // What a route opens, ignoring the view and document:
+    // ["List", "Item"], ["Form", "Item", "ITEM-1"] and
+    // ["List", "Item", "Report"] all target "doctype:item".
     // =========================================
 
-    normalizeRoute(route) {
-        return (route || [])
-            .map((part) => String(part).toLowerCase())
-            .join("/");
+    routeTarget(route) {
+        if (!Array.isArray(route) || !route.length) return "";
+
+        const kind = String(route[0]).toLowerCase();
+        const target = String(route[1] || "").toLowerCase();
+
+        if (["list", "form", "tree"].includes(kind) && target) {
+            return `doctype:${target}`;
+        }
+
+        if (kind === "query-report" && target) {
+            return `report:${target}`;
+        }
+
+        return `page:${kind}`;
     },
 
     // =========================================

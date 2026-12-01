@@ -1,10 +1,31 @@
-
 import frappe
 from frappe import _
+
+# Per-user navigation is cached because it is read on every app switch
+# and on route changes. It is cleared whenever Nav Access, Nav Group,
+# users or permissions change (see hooks.py), and expires after
+# CACHE_TTL seconds as a safety net for changes no hook sees.
+CACHE_PREFIX = "haleel_navigation::"
+CACHE_TTL = 300
+
+REPORTS_LABEL = "Reports"
 
 
 def _enabled(value):
     return value not in (0, "0", False, None)
+
+
+def _cache_key(user):
+    return f"{CACHE_PREFIX}{user}"
+
+
+def clear_navigation_cache(*args, **kwargs):
+    """Drop cached navigation for every user.
+
+    Accepts any arguments so it can be used directly as a doc_events
+    handler and as a clear_cache hook.
+    """
+    frappe.cache.delete_keys(CACHE_PREFIX)
 
 
 def _has_required_roles(doc, user):
@@ -31,9 +52,7 @@ def _get_user_group_access(user):
     Nav Item references are stored using the unique child-row name,
     never the display label.
     """
-    is_administrator = user == "Administrator"
-
-    if is_administrator:
+    if user == "Administrator":
         group_names = frappe.get_all(
             "Nav Group",
             filters={"is_active": 1},
@@ -59,13 +78,8 @@ def _get_user_group_access(user):
             continue
 
         for selected in access.get("workspaces") or []:
-            group_name = str(
-                selected.get("nav_group") or ""
-            ).strip()
-
-            item_name = str(
-                selected.get("nav_item") or ""
-            ).strip()
+            group_name = str(selected.get("nav_group") or "").strip()
+            item_name = str(selected.get("nav_item") or "").strip()
 
             if not group_name:
                 continue
@@ -98,16 +112,11 @@ def _make_route(item_type, destination, user, is_administrator=False):
             return None
 
         if not is_administrator:
-            if not frappe.has_permission(
-                destination, "read", user=user
-            ):
+            if not frappe.has_permission(destination, "read", user=user):
                 return None
 
         # Tree behavior is detected from the DocType configuration.
-        # Nav Group users only need to select the normal "DocType" type.
-        is_tree = frappe.db.get_value(
-            "DocType", destination, "is_tree"
-        )
+        is_tree = frappe.db.get_value("DocType", destination, "is_tree")
 
         if _enabled(is_tree):
             return ["Tree", destination]
@@ -150,12 +159,11 @@ def _make_route(item_type, destination, user, is_administrator=False):
 
 def _get_group_items(group, user, selected_names=None):
     """
-    Return authorized and visible items in a navigation group.
+    Return authorized and visible items in a navigation group,
+    in the order of the Nav Group's rows.
 
     Individual access selections are matched exclusively by
-    Nav Item.name, which is the unique internal child-row ID.
-
-    Display labels are never used as access identifiers.
+    Nav Item.name, the unique internal child-row ID.
     """
     is_administrator = user == "Administrator"
     items = []
@@ -167,18 +175,12 @@ def _get_group_items(group, user, selected_names=None):
         row_name = str(row.get("name") or "").strip()
         label = str(row.get("name1") or "").strip()
 
-        # Match only the unique internal Nav Item ID.
         if selected_names is not None:
             if not row_name or row_name not in selected_names:
                 continue
 
-        item_type = str(
-            row.get("item_type") or ""
-        ).strip().lower()
-
-        destination = str(
-            row.get("destination") or ""
-        ).strip()
+        item_type = str(row.get("item_type") or "").strip().lower()
+        destination = str(row.get("destination") or "").strip()
 
         route = _make_route(
             item_type,
@@ -196,6 +198,7 @@ def _get_group_items(group, user, selected_names=None):
             "type": item_type,
             "destination": destination,
             "route": route,
+            "group_label": str(row.get("group_label") or "").strip(),
             "is_visible": 1,
         })
 
@@ -203,11 +206,19 @@ def _get_group_items(group, user, selected_names=None):
 
 
 def _get_accessible_groups(user):
-    """Return active application groups and their authorized items."""
-    group_access = _get_user_group_access(user)
+    """Return active application groups and their authorized items.
+
+    Cached per user; see CACHE_PREFIX.
+    """
+    key = _cache_key(user)
+    cached = frappe.cache.get_value(key, expires=True)
+
+    if cached is not None:
+        return cached
+
     result = []
 
-    for group_name, selected_names in group_access.items():
+    for group_name, selected_names in _get_user_group_access(user).items():
         if not frappe.db.exists("Nav Group", group_name):
             continue
 
@@ -216,20 +227,91 @@ def _get_accessible_groups(user):
         if not _enabled(group.get("is_active", 1)):
             continue
 
-        items = _get_group_items(
-            group,
-            user,
-            selected_names=selected_names,
-        )
-
         result.append({
             "name": group.name,
             "title": group.get("group_title") or group.name,
-            "icon": group.get("group_icon") or "",
-            "items": items,
+            "icon": (group.get("group_icon") or "").strip(),
+            "items": _get_group_items(
+                group,
+                user,
+                selected_names=selected_names,
+            ),
         })
 
+    frappe.cache.set_value(key, result, expires_in_sec=CACHE_TTL)
+
     return result
+
+
+def _build_navigation(items):
+    """
+    Turn a group's items into navbar entries.
+
+    - Items without "Show Under Dropdown" are direct links.
+    - Items sharing a "Show Under Dropdown" value become one dropdown,
+      placed where its first item appears.
+    - Reports without a value go into a Reports dropdown at the end.
+    """
+    navigation = []
+    dropdowns = {}
+    reports = []
+
+    for item in items:
+        label = item.get("group_label")
+
+        if not label and item["type"] == "report":
+            reports.append(item)
+            continue
+
+        if not label:
+            navigation.append(item)
+            continue
+
+        dropdown = dropdowns.get(label.lower())
+
+        if not dropdown:
+            dropdown = {
+                "name": frappe.scrub(label),
+                "label": label,
+                "type": "dropdown",
+                "items": [],
+            }
+            dropdowns[label.lower()] = dropdown
+            navigation.append(dropdown)
+
+        dropdown["items"].append(item)
+
+    if reports:
+        existing = dropdowns.get(REPORTS_LABEL.lower())
+
+        if existing:
+            existing["items"].extend(reports)
+        else:
+            navigation.append({
+                "name": "reports",
+                "label": REPORTS_LABEL,
+                "type": "dropdown",
+                "items": reports,
+            })
+
+    return navigation
+
+
+def _landing_route(items):
+    """The first configured (visible, permitted) item opens first."""
+    return items[0]["route"] if items else None
+
+
+def _application_payload(group):
+    items = group.get("items") or []
+
+    return {
+        "application": group["name"],
+        "title": group["title"],
+        "icon": group["icon"],
+        "landing_route": _landing_route(items),
+        "navigation": _build_navigation(items),
+    }
 
 
 def _require_logged_in_user():
@@ -259,37 +341,22 @@ def get_navigation():
 
 @frappe.whitelist()
 def get_applications():
-    """
-    Return applications available to the current user.
-
-    The first direct DocType/Page item becomes the default
-    landing route. Reports are not used as the preferred
-    application landing page.
-    """
+    """Return applications (with at least one item) for the current user."""
     user = _require_logged_in_user()
-    groups = _get_accessible_groups(user)
 
     applications = []
 
-    for group in groups:
+    for group in _get_accessible_groups(user):
         items = group.get("items") or []
 
         if not items:
             continue
 
-        landing_item = next(
-            (
-                item for item in items
-                if item.get("type") in ("doctype", "page")
-            ),
-            items[0],
-        )
-
         applications.append({
             "name": group["name"],
             "title": group["title"],
             "icon": group["icon"],
-            "landing_route": landing_item["route"],
+            "landing_route": _landing_route(items),
             "items": items,
         })
 
@@ -297,12 +364,13 @@ def get_applications():
 
 
 @frappe.whitelist()
-def get_application_navigation(application):
+def get_application_navigation(application, silent=0):
     """
     Return navigation for one authorized application.
 
-    DocType and Page items are direct links.
-    All Report items are grouped into one Reports dropdown.
+    Direct links keep the Nav Group row order; dropdowns are built
+    by _build_navigation(). With silent=1, an application the user
+    cannot open returns None instead of raising.
     """
     user = _require_logged_in_user()
 
@@ -311,69 +379,17 @@ def get_application_navigation(application):
     if not application:
         frappe.throw(_("Application is required."))
 
-    group_access = _get_user_group_access(user)
+    for group in _get_accessible_groups(user):
+        if group["name"] == application:
+            return _application_payload(group)
 
-    if application not in group_access:
-        frappe.throw(
-            _("You do not have access to this application."),
-            frappe.PermissionError,
-        )
+    if frappe.utils.cint(silent):
+        return None
 
-    if not frappe.db.exists("Nav Group", application):
-        frappe.throw(_("Application does not exist."))
-
-    group = frappe.get_doc("Nav Group", application)
-
-    if not _enabled(group.get("is_active", 1)):
-        frappe.throw(
-            _("This application is inactive."),
-            frappe.PermissionError,
-        )
-
-    items = _get_group_items(
-        group,
-        user,
-        selected_names=group_access[application],
+    frappe.throw(
+        _("You do not have access to this application."),
+        frappe.PermissionError,
     )
-
-    direct_links = []
-    reports = []
-
-    for item in items:
-        if item["type"] == "report":
-            reports.append(item)
-        else:
-            direct_links.append(item)
-
-    landing_item = next(
-        (
-            item for item in direct_links
-            if item["type"] in ("doctype", "page")
-        ),
-        direct_links[0] if direct_links else (
-            reports[0] if reports else None
-        ),
-    )
-
-    navigation = direct_links.copy()
-
-    if reports:
-        navigation.append({
-            "name": "reports",
-            "label": "Reports",
-            "type": "dropdown",
-            "items": reports,
-        })
-
-    return {
-        "application": group.name,
-        "title": group.get("group_title") or group.name,
-        "icon": group.get("group_icon") or "",
-        "landing_route": (
-            landing_item["route"] if landing_item else None
-        ),
-        "navigation": navigation,
-    }
 
 
 @frappe.whitelist()
@@ -393,35 +409,41 @@ def get_current_user_profile():
 
 @frappe.whitelist()
 def get_haleel_launcher():
-    applications = get_applications()
-    
-    for app in applications:
-        if app.get("landing_route") and len(app["landing_route"]) >= 2:
-            app["route"] = [app["landing_route"][0], app["landing_route"][1]]
-        else:
-            app["route"] = ["List", "User"]
+    """Render the launcher HTML for the current user."""
+    user = _require_logged_in_user()
 
-    user_name = frappe.utils.get_fullname(frappe.session.user)
-    
     return frappe.render_template(
-        "haleel_design/templates/includes/haleel_launcher.html", 
-        {"data": applications, "user_name": user_name}
+        "haleel_design/templates/includes/haleel_launcher.html",
+        {
+            "data": get_applications(),
+            "user_name": frappe.utils.get_fullname(user),
+            "is_admin": user == "Administrator" or "System Manager" in frappe.get_roles(user),
+        },
     )
-    
-    
+
+
+def _route_target(route):
+    """Map a Desk route to (item_type, destination)."""
+    route_type = route[0].lower()
+
+    if route_type in ("list", "form", "tree") and len(route) >= 2:
+        return "doctype", route[1]
+
+    if route_type == "query-report" and len(route) >= 2:
+        return "report", route[1]
+
+    return "page", route[0]
+
+
 @frappe.whitelist()
 def get_application_for_route(route):
     """
     Find the authorized application containing the current route.
 
-    Supports:
-    - DocType List routes
-    - DocType Form routes
-    - DocType Tree routes (detected automatically from DocType.is_tree)
-    - Query Report routes
-    - Page routes
-
-    Returns the same structure as get_application_navigation().
+    Supports DocType List/Form/Tree routes, Query Report routes and
+    Page routes. Returns the same structure as
+    get_application_navigation(), or None when no application of the
+    user contains the route.
     """
     user = _require_logged_in_user()
 
@@ -432,26 +454,7 @@ def get_application_for_route(route):
         return None
 
     route = [str(part).strip() for part in route]
-
-    route_type = route[0].lower()
-    destination = None
-    item_type = None
-
-    if route_type in ("list", "form") and len(route) >= 2:
-        item_type = "doctype"
-        destination = route[1]
-
-    elif route_type == "tree" and len(route) >= 2:
-        item_type = "doctype"
-        destination = route[1]
-
-    elif route_type == "query-report" and len(route) >= 2:
-        item_type = "report"
-        destination = route[1]
-
-    else:
-        item_type = "page"
-        destination = route[0]
+    item_type, destination = _route_target(route)
 
     for group in _get_accessible_groups(user):
         for item in group.get("items") or []:
@@ -459,6 +462,6 @@ def get_application_for_route(route):
                 item.get("type") == item_type
                 and item.get("destination") == destination
             ):
-                return get_application_navigation(group["name"])
+                return _application_payload(group)
 
     return None
