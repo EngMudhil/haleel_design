@@ -87,18 +87,18 @@ def update_website_context(context):
 	typography = branding.get("typography") or {}
 
 	head = []
-	body = []
 
-	# The colour/font variables go in the body, not the head: Frappe writes
-	# head_html before the web_include_css stylesheets, so haleel_theme.css
-	# would load after them and put the defaults back.
+	# In the head, so the very first paint already has the brand colours.
+	# Frappe writes head_html *before* the web_include_css stylesheets, so
+	# the selector is html:root, which outranks haleel_theme.css's :root
+	# defaults whatever the order.
 	variables = {
 		**(palette.get("light") or {}),
 		**(palette.get("light_only") or {}),  # the login page is always light
 		**(typography.get("vars") or {}),
 	}
 	if variables:
-		body.append(f"<style>:root {{ {_css_vars(variables)} }}</style>")
+		head.append(f"<style>html:root {{ {_css_vars(variables)} }}</style>")
 
 	font_url = typography.get("font_url")
 	if font_url and font_url.startswith("https://fonts.googleapis.com/"):
@@ -106,6 +106,6 @@ def update_website_context(context):
 
 	return {
 		"head_html": (context.get("head_html") or "") + "".join(head),
-		"body_include": (context.get("body_include") or "") + "".join(body) + _panel_html(branding),
+		"body_include": (context.get("body_include") or "") + _panel_html(branding),
 		"body_class": f"{context.get('body_class') or ''} haleel-login".strip(),
 	}

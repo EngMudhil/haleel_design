@@ -135,6 +135,9 @@ frappe.haleel.navbar = {
 
         // USER PROFILE
 
+        // Calendar · ToDo · Bell (haleel_notifications.js moves them in)
+        bar.appendChild(frappe.haleel.notifications.createSlot());
+
         bar.appendChild(this.createUserProfile());
 
         container.appendChild(bar);
@@ -153,6 +156,8 @@ frappe.haleel.navbar = {
         this.setActiveRoute(
             frappe.router?.current_route || []
         );
+
+        frappe.haleel.notifications.place();
 
         console.info(
             "[Haleel] Navbar rendered:",
@@ -474,6 +479,19 @@ frappe.haleel.navbar = {
                 )
             );
         }
+
+        // Phones: Calendar and My ToDos live here instead of the bar.
+        frappe.haleel.notifications.addMenuItems(menu, null, (icon, label, onClick) => {
+            const item = this.createProfileMenuItem(icon, label, "");
+
+            delete item.dataset.profileAction;
+            item.addEventListener("click", () => {
+                this.closeDropdowns();
+                onClick();
+            });
+
+            return item;
+        });
 
         menu.appendChild(
             this.createElement(

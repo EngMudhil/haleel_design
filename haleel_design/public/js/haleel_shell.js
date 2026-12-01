@@ -105,6 +105,8 @@ frappe.haleel.shell = {
         shell.dataset.view = "launcher";
         launcher.hidden = false;
         workspace.hidden = true;
+
+        frappe.haleel.notifications?.place();
     },
 
     showWorkspace() {
@@ -117,6 +119,8 @@ frappe.haleel.shell = {
         shell.dataset.view = "workspace";
         launcher.hidden = true;
         workspace.hidden = false;
+
+        frappe.haleel.notifications?.place();
 
         // Leaving the launcher while Frappe is still loading the new
         // page (e.g. a form fetching its document): the page on screen

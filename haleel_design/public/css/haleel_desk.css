@@ -519,7 +519,7 @@
 #haleel-launcher .haleel-application-groups {
     --haleel-grid-gap: 28px 40px;
     display: grid;
-    grid-template-columns: repeat(auto-fill, var(--haleel-app-tile));
+    grid-template-columns: repeat(auto-fit, var(--haleel-app-tile));
     justify-content: center;
     align-items: start;
     max-width: calc(6 * var(--haleel-app-tile) + 5 * 40px);
@@ -1329,7 +1329,7 @@
 
 .hp-tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, 64px);
+    grid-template-columns: repeat(auto-fit, 64px);
     justify-content: center;
     gap: 14px 16px;
 }
@@ -1377,7 +1377,7 @@
 }
 
 .hp-phone .hp-tiles {
-    grid-template-columns: repeat(auto-fill, 56px);
+    grid-template-columns: repeat(auto-fit, 56px);
 }
 
 .hp-phone .hp-tile {
@@ -1728,4 +1728,264 @@
 
 .hp-phone .hp-login-main {
     align-items: flex-start;
+}
+
+
+/* =========================================================
+   13. HEADER ACTIONS — Calendar · ToDo · Notifications bell
+   (haleel_notifications.js). The bell and its popover are
+   Frappe's own notification centre.
+========================================================= */
+
+.haleel-header-slot {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+}
+
+/* Launcher: sits just left of the profile button */
+#haleel-launcher .haleel-header-slot {
+    margin-left: auto;
+}
+
+.haleel-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.haleel-header-bell {
+    display: inline-flex;
+}
+
+.haleel-header-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: transparent;
+    color: var(--haleel-on-brand-muted);
+    border: 1px solid transparent;
+    border-radius: var(--haleel-radius-md);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--haleel-transition), color var(--haleel-transition);
+}
+
+.haleel-header-icon .haleel-icon {
+    width: 20px;
+    height: 20px;
+}
+
+.haleel-header-icon:hover,
+.haleel-header-icon:focus-visible,
+.haleel-header-icon[aria-expanded="true"] {
+    background: var(--haleel-brand-hover);
+    color: var(--haleel-on-brand);
+    text-decoration: none;
+}
+
+/* On the launcher the icons sit on the light background */
+#haleel-launcher .haleel-header-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--haleel-launcher-glass);
+    color: var(--haleel-text-soft);
+    border-color: var(--haleel-border);
+    box-shadow: var(--haleel-shadow-sm);
+}
+
+#haleel-launcher .haleel-header-icon:hover,
+#haleel-launcher .haleel-header-icon[aria-expanded="true"] {
+    background: var(--haleel-surface);
+    color: var(--haleel-text);
+    box-shadow: var(--haleel-shadow-md);
+}
+
+#haleel-launcher .haleel-header-actions {
+    gap: 8px;
+    margin-right: 12px;
+}
+
+/* Unread / open count */
+.haleel-header-badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    background: var(--haleel-accent);
+    color: var(--haleel-on-accent);
+    border: 2px solid var(--haleel-brand);
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: var(--haleel-weight-bold);
+    line-height: 1;
+}
+
+#haleel-launcher .haleel-header-badge {
+    border-color: var(--haleel-surface);
+}
+
+.haleel-header-badge.hidden {
+    display: none;
+}
+
+/* Frappe's notification popover, in the Haleel look */
+.notifications-popover {
+    font-family: var(--haleel-font);
+}
+
+/* Phone-only entries in the profile menu */
+.haleel-menu-phone-only {
+    display: none !important;
+}
+
+@media (max-width: 760px) {
+    .haleel-header-calendar,
+    .haleel-header-todo {
+        display: none !important;
+    }
+
+    .haleel-menu-phone-only {
+        display: flex !important;
+    }
+
+    .haleel-header-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    #haleel-launcher .haleel-header-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    #haleel-launcher .haleel-header-actions {
+        margin-right: 8px;
+    }
+}
+
+
+/* ---- Preview: header icons ------------------------------------ */
+
+.hp-header-icons {
+    display: inline-flex;
+    gap: 3px;
+    margin-left: auto;
+    margin-right: 6px;
+}
+
+.hp-header-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    background: var(--haleel-launcher-glass);
+    color: var(--haleel-text-soft);
+    border: 1px solid var(--haleel-border);
+    border-radius: 6px;
+}
+
+.hp-header-icon i {
+    width: 12px;
+    height: 12px;
+    background-color: currentColor;
+    -webkit-mask: var(--haleel-icon) center / contain no-repeat;
+    mask: var(--haleel-icon) center / contain no-repeat;
+}
+
+.hp-header-icon b {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 11px;
+    height: 11px;
+    padding: 0 2px;
+    background: var(--haleel-accent);
+    color: var(--haleel-on-accent);
+    border-radius: 999px;
+    font-size: 7px;
+    line-height: 11px;
+    text-align: center;
+}
+
+.hp-navbar-icons .hp-header-icon {
+    background: transparent;
+    color: var(--haleel-on-brand-muted);
+    border-color: transparent;
+}
+
+.hp-navbar-icons + .hp-navbar-profile {
+    margin-left: 0;
+}
+
+.hp-phone .hp-header-icon:not(:last-child) {
+    display: none;
+}
+
+/* Bell badge: a number in the accent colour, not Frappe's dark dot.
+   Frappe draws .desktop-notification-icon .notification-count as an 8px
+   dot with the number hidden, so these rules are made more specific. */
+.haleel-header-icon.desktop-notification-icon .notification-count.haleel-header-badge {
+    top: 2px;
+    right: 2px;
+    width: auto;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    background-color: var(--haleel-accent);
+    color: var(--haleel-on-accent);
+    border: 2px solid var(--haleel-brand);
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: var(--haleel-weight-bold);
+    line-height: 14px;
+    text-align: center;
+}
+
+#haleel-launcher .haleel-header-icon.desktop-notification-icon .notification-count.haleel-header-badge {
+    border-color: var(--haleel-surface);
+}
+
+.haleel-header-icon.desktop-notification-icon .notification-count.haleel-header-badge.hidden {
+    display: none;
+}
+
+/* Unread: the bell itself takes the accent colour */
+.haleel-header-icon.desktop-notification-icon:has(.notification-count:not(.hidden)) {
+    color: var(--haleel-accent-strong);
+}
+
+.haleel-navigation .haleel-header-icon.desktop-notification-icon:has(.notification-count:not(.hidden)) {
+    color: var(--haleel-on-brand);
+}
+
+/* A gentle ring when a new notification arrives (see haleel_notifications.js) */
+@keyframes haleel-bell-ring {
+    0%, 100% { transform: rotate(0); }
+    20% { transform: rotate(14deg); }
+    40% { transform: rotate(-12deg); }
+    60% { transform: rotate(8deg); }
+    80% { transform: rotate(-4deg); }
+}
+
+.haleel-header-icon.haleel-bell-ringing .haleel-icon {
+    transform-origin: 50% 10%;
+    animation: haleel-bell-ring 0.9s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .haleel-header-icon.haleel-bell-ringing .haleel-icon {
+        animation: none;
+    }
 }

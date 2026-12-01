@@ -38,6 +38,10 @@ class HaleelSettings(Document):
 	def on_update(self):
 		clear_branding_cache()
 
+		# Frappe caches each user's page data (boot), which carries the
+		# branding; drop it so everyone gets the new look on their next load.
+		frappe.cache.delete_key("bootinfo")
+
 		if self.login_page_sync:
 			self.sync_login_page()
 

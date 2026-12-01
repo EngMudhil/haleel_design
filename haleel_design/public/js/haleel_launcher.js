@@ -126,6 +126,8 @@ frappe.haleel.launcher = {
 
                 // Brand logo and name from Haleel Settings.
                 frappe.haleel.branding?.refresh();
+
+                this.mountHeaderActions();
             },
 
             error: (error) => {
@@ -391,6 +393,49 @@ frappe.haleel.launcher = {
         });
 
         this.eventsRegistered = true;
+    },
+
+    /**
+     * Calendar · ToDo · Bell next to the profile button, and the phone-only
+     * Calendar / My ToDos entries in the profile menu.
+     */
+    mountHeaderActions() {
+        const container = this.elements.container;
+        const profile = container?.querySelector(".haleel-launcher-profile");
+
+        if (!profile) return;
+
+        const notifications = frappe.haleel.notifications;
+
+        if (!container.querySelector(".haleel-header-slot")) {
+            profile.before(notifications.createSlot());
+        }
+
+        const menu = profile.querySelector(".haleel-profile-menu");
+        const divider = menu?.querySelectorAll(".haleel-profile-menu-divider")[1] || null;
+
+        notifications.addMenuItems(menu, divider, (icon, label, onClick) => {
+            const item = document.createElement("button");
+            const iconWrap = document.createElement("span");
+            const text = document.createElement("span");
+
+            item.type = "button";
+            item.className = "haleel-profile-menu-item";
+            iconWrap.className = "haleel-profile-menu-icon";
+            iconWrap.appendChild(frappe.haleel.icon(icon));
+            text.textContent = label;
+            item.append(iconWrap, text);
+
+            item.addEventListener("click", (event) => {
+                event.stopPropagation();
+                this.closeProfileMenus();
+                onClick();
+            });
+
+            return item;
+        });
+
+        notifications.place();
     },
 
     handleProfileAction(action) {

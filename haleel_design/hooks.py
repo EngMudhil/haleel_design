@@ -15,6 +15,7 @@ app_include_js = [
     "/assets/haleel_design/js/haleel_routing.js",
     "/assets/haleel_design/js/haleel_shell.js",
     "/assets/haleel_design/js/haleel_profile.js",
+    "/assets/haleel_design/js/haleel_notifications.js",
     "/assets/haleel_design/js/haleel_launcher.js",
     "/assets/haleel_design/js/haleel_navigation.js",
     "/assets/haleel_design/js/haleel_navbar.js",

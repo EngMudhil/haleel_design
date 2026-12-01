@@ -278,6 +278,19 @@ const haleel_customizer = {
 		return frappe.user_info?.(frappe.session.user)?.fullname || frappe.session.user;
 	},
 
+	// Calendar · ToDo · Bell, with sample counts.
+	headerIconsHtml(extraClass = "") {
+		const icon = (name, badge) => `
+			<span class="hp-header-icon">
+				<i style="--haleel-icon: url('/assets/haleel_design/icons/${name}.svg')"></i>
+				${badge ? `<b>${badge}</b>` : ""}
+			</span>`;
+
+		return `<span class="hp-header-icons ${extraClass}">
+			${icon("calendar")}${icon("list-checks", 2)}${icon("bell", 3)}
+		</span>`;
+	},
+
 	avatarHtml() {
 		const initial = String(this.userName()).trim().charAt(0).toUpperCase();
 
@@ -308,6 +321,7 @@ const haleel_customizer = {
 						${this.logoHtml(frm, mode, "hp-logo")}
 						${name ? `<span class="hp-brand-name">${esc(name)}</span>` : ""}
 					</div>
+					${this.headerIconsHtml()}
 					<div class="hp-profile">
 						${this.avatarHtml()}
 						<span class="hp-profile-name">${esc(this.userName())}</span>
@@ -397,6 +411,7 @@ const haleel_customizer = {
 							</span>
 						</span>
 					</div>
+					${this.headerIconsHtml("hp-navbar-icons")}
 					<div class="hp-navbar-profile">${this.avatarHtml()}</div>
 				</div>
 				<div class="hp-page">
