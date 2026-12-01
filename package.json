@@ -1,6 +1,6 @@
 {
   "name": "haleel_design",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Custom design system and workspace for Haleel Technology",
   "main": "index.js",
   "scripts": {},
