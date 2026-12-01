@@ -354,11 +354,12 @@
 #haleel-launcher .haleel-launcher-inner {
     position: relative;
     z-index: 1;
+    /* Full width: logo and profile sit near the screen corners.
+       The welcome text and app grid centre themselves. */
     width: 100%;
-    max-width: 1280px;
     min-height: 100vh;
-    margin: 0 auto;
-    padding: var(--haleel-space-5) clamp(16px, 4vw, 56px) 64px;
+    margin: 0;
+    padding: var(--haleel-space-5) clamp(16px, 2.5vw, 40px) 64px;
 }
 
 /* ---- Header ----------------------------------------- */
@@ -905,9 +906,11 @@
     display: none !important;
 }
 
-/* Frappe Settings window on phones: tabs become a scrollable row
-   above the content instead of a fixed 14rem column beside it. */
-@media (max-width: 760px) {
+/* Frappe Settings window on phones and small tablets (up to the
+   iPad Mini / portrait tablets): tabs become a scrollable row above
+   the content instead of a fixed 14rem column beside it, which
+   leaves too little room below ~992px. */
+@media (max-width: 991px) {
     .settings-dialog-wrapper .modal-dialog {
         max-width: calc(100vw - 16px);
         margin: 8px auto;
@@ -917,8 +920,63 @@
         height: calc(100dvh - 16px);
     }
 
+    /* min-width: 0 stops the window from growing to its widest
+       content (the theme previews) and running off the screen. */
+    .settings-dialog-wrapper .modal-body.settings-dialog-body,
+    .settings-dialog-wrapper .settings-dialog {
+        min-width: 0;
+        width: 100%;
+    }
+
     .settings-dialog-wrapper .settings-dialog {
         flex-direction: column;
+    }
+
+    .settings-dialog-wrapper .theme-card,
+    .settings-dialog-wrapper .theme-preview-container,
+    .settings-dialog-wrapper .theme-preview-frame {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    /* Nothing scrolls sideways inside a tab */
+    .settings-dialog-wrapper .settings-dialog-panel-body {
+        overflow-x: hidden;
+    }
+
+    /* Profile: photo + name, then "Change Password" on its own line */
+    .settings-dialog-wrapper :has(> .profile-avatar-upload) {
+        flex-wrap: wrap;
+        row-gap: 12px;
+    }
+
+    .settings-dialog-wrapper .change-password-btn {
+        margin-left: 0 !important;
+    }
+
+    /* Two-column field groups become one column, all fields equal width */
+    .settings-dialog-wrapper .form-column {
+        flex: 0 0 100%;
+        width: 100%;
+        max-width: 100%;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .settings-dialog-wrapper .form-section .section-body,
+    .settings-dialog-wrapper .form-section > .row {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    /* Save sits on its own line under the description: full width */
+    .settings-dialog-wrapper .settings-dialog-panel-actions {
+        width: 100%;
+    }
+
+    .settings-dialog-wrapper .settings-dialog-panel-actions > * {
+        flex: 1 1 auto;
+        justify-content: center;
     }
 
     .settings-dialog-wrapper .settings-dialog-sidebar {
