@@ -129,12 +129,23 @@
 
             <div class="haleel-launcher-empty">
                 <p class="haleel-launcher-empty-title">
-                    No applications available
+                    No applications yet
                 </p>
 
+                {% if is_admin %}
                 <p class="haleel-launcher-empty-description">
-                    You currently don't have access to any applications.
+                    Start with the ready-made applications (Selling, Buying, Stock, Accounting, Point of Sale, Settings) and adjust them in Nav Group, or create your own. Then give users access in Nav Access.
                 </p>
+
+                <div class="haleel-launcher-empty-actions">
+                    <button type="button" class="haleel-launcher-empty-button" data-launcher-action="default-apps">Add default applications</button>
+                    <a class="haleel-launcher-empty-link" href="/desk/nav-group/new">Create your own</a>
+                </div>
+                {% else %}
+                <p class="haleel-launcher-empty-description">
+                    You don't have access to any applications. Ask your administrator to give you access.
+                </p>
+                {% endif %}
             </div>
 
         {% endif %}
