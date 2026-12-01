@@ -898,6 +898,96 @@
     }
 }
 
+/* Frappe's page-header ☰ opens Frappe's own sidebar, which Haleel
+   replaces with the navbar. On phones it also locked page scrolling
+   while that hidden sidebar was "open", so it is removed. */
+#haleel-workspace .sidebar-toggle-btn.navbar-brand {
+    display: none !important;
+}
+
+/* Frappe Settings window on phones: tabs become a scrollable row
+   above the content instead of a fixed 14rem column beside it. */
+@media (max-width: 760px) {
+    .settings-dialog-wrapper .modal-dialog {
+        max-width: calc(100vw - 16px);
+        margin: 8px auto;
+    }
+
+    .settings-dialog-wrapper .modal-content {
+        height: calc(100dvh - 16px);
+    }
+
+    .settings-dialog-wrapper .settings-dialog {
+        flex-direction: column;
+    }
+
+    .settings-dialog-wrapper .settings-dialog-sidebar {
+        width: 100%;
+        padding: 6px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        border-radius: var(--haleel-radius-md) var(--haleel-radius-md) 0 0;
+    }
+
+    .settings-dialog-wrapper .settings-dialog-group-header {
+        display: none;
+    }
+
+    .settings-dialog-wrapper .settings-dialog-tab-list,
+    .settings-dialog-wrapper .settings-dialog-tab-group {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        padding: 0;
+    }
+
+    .settings-dialog-wrapper .settings-dialog-tab-group {
+        display: flex;
+        gap: 3px;
+    }
+
+    .settings-dialog-wrapper .settings-dialog-tab-item {
+        width: auto;
+        flex: 0 0 auto;
+        padding: 0 10px;
+        white-space: nowrap;
+    }
+
+    .settings-dialog-wrapper .settings-dialog-panels,
+    .settings-dialog-wrapper .settings-dialog-panel,
+    .settings-dialog-wrapper .settings-dialog-panel-body {
+        min-width: 0;
+        min-height: 0;
+        max-width: 100%;
+    }
+
+    /* Appearance: theme and layout cards one per row */
+    .settings-dialog-wrapper .theme-grid,
+    .settings-dialog-wrapper :has(> .theme-card-wrapper) {
+        flex-direction: column;
+        max-width: 100%;
+    }
+
+    .settings-dialog-wrapper .theme-card-wrapper {
+        flex: 0 0 auto;
+        width: 100%;
+    }
+
+    .settings-dialog-wrapper .theme-card-preview {
+        max-height: 120px;
+        overflow: hidden;
+    }
+
+    .settings-dialog-wrapper .settings-dialog-panel {
+        padding: 1rem;
+    }
+
+    /* Header text above, Save / Change Password below */
+    .settings-dialog-wrapper .settings-dialog-panel-header {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .haleel-shell *,
     .haleel-shell *::before,
