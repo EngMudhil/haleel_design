@@ -113,12 +113,11 @@
                     type="button"
                     class="haleel-application-card"
                     data-application="{{ application.name | e }}"
+                    data-icon="{{ (application.icon or "") | e }}"
                     aria-label="Open {{ application.title | e }}"
                 >
 
-                    <span class="haleel-application-card-icon">
-                        {{ (application.icon or "▦") | e }}
-                    </span>
+                    <span class="haleel-application-card-icon" aria-hidden="true"></span>
 
                     <span class="haleel-application-card-title">
                         {{ application.title | e }}

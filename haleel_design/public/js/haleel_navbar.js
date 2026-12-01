@@ -223,6 +223,8 @@ frappe.haleel.navbar = {
                 report.route
             );
 
+            link.dataset.route = JSON.stringify(report.route || []);
+
             menu.appendChild(link);
 
         });
@@ -285,6 +287,9 @@ frappe.haleel.navbar = {
             "haleel-profile-avatar",
             initial
         );
+
+        // User photo when set (Frappe Settings > Profile).
+        frappe.haleel.profile?.renderAvatar(avatar);
 
         const name = this.createElement(
             "span",
@@ -454,12 +459,7 @@ frappe.haleel.navbar = {
         this.closeDropdowns();
 
         if (action === "profile") {
-            const user = frappe.session?.user;
-
-            if (user) {
-                frappe.set_route("Form", "User", user);
-            }
-
+            frappe.haleel.profile.openSettings("profile");
             return;
         }
 
@@ -525,10 +525,11 @@ frappe.haleel.navbar = {
     setActiveRoute(currentRoute) {
         if (!this.elements.navigation) return;
 
-        const current = this.normalizeRoute(currentRoute);
+        const current = this.routeTarget(currentRoute);
 
+        // Direct links and dropdown items carry data-route.
         this.elements.navigation
-            .querySelectorAll(".haleel-navbar-link")
+            .querySelectorAll("[data-route]")
             .forEach((link) => {
 
                 let route = [];
@@ -542,22 +543,53 @@ frappe.haleel.navbar = {
                 }
 
                 const active =
+                    !!current &&
                     route.length > 0 &&
-                    this.normalizeRoute(route) === current;
+                    this.routeTarget(route) === current;
 
                 link.classList.toggle("active", active);
 
             });
+
+        // A dropdown is active when one of its items is.
+        this.elements.navigation
+            .querySelectorAll(".haleel-navbar-dropdown")
+            .forEach((dropdown) => {
+                const trigger = dropdown.querySelector(
+                    ".haleel-navbar-dropdown-trigger"
+                );
+
+                trigger?.classList.toggle(
+                    "active",
+                    !!dropdown.querySelector(
+                        ".haleel-navbar-dropdown-item.active"
+                    )
+                );
+            });
     },
 
     // =========================================
-    // ROUTE NORMALIZATION
+    // ROUTE TARGET
+    // What a route opens, ignoring the view and document:
+    // ["List", "Item"], ["Form", "Item", "ITEM-1"] and
+    // ["List", "Item", "Report"] all target "doctype:item".
     // =========================================
 
-    normalizeRoute(route) {
-        return (route || [])
-            .map((part) => String(part).toLowerCase())
-            .join("/");
+    routeTarget(route) {
+        if (!Array.isArray(route) || !route.length) return "";
+
+        const kind = String(route[0]).toLowerCase();
+        const target = String(route[1] || "").toLowerCase();
+
+        if (["list", "form", "tree"].includes(kind) && target) {
+            return `doctype:${target}`;
+        }
+
+        if (kind === "query-report" && target) {
+            return `report:${target}`;
+        }
+
+        return `page:${kind}`;
     },
 
     // =========================================

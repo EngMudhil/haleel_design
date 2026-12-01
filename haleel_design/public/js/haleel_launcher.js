@@ -120,6 +120,9 @@ frappe.haleel.launcher = {
 
                 // Automatically assign icons after rendering.
                 this.renderApplicationIcons();
+
+                // User photo instead of the initial, when set.
+                frappe.haleel.profile?.refreshAvatars();
             },
 
             error: (error) => {
@@ -257,7 +260,20 @@ frappe.haleel.launcher = {
                 card.dataset.application ||
                 "";
 
-            const iconName = this.resolveApplicationIcon(groupName);
+            // Nav Group "Group Icon" wins; otherwise guess from the name.
+            const guessedIcon = this.resolveApplicationIcon(groupName);
+            const configuredIcon = this.normalizeIconName(
+                card.dataset.icon
+            );
+
+            // Try each candidate in turn when a file does not exist.
+            const candidates = [
+                configuredIcon,
+                guessedIcon,
+                this.defaultIcon
+            ].filter(
+                (name, index, list) => name && list.indexOf(name) === index
+            );
 
             const image = document.createElement("img");
 
@@ -265,15 +281,37 @@ frappe.haleel.launcher = {
             image.alt = "";
             image.setAttribute("aria-hidden", "true");
 
-            image.src = this.getIconPath(iconName);
+            let attempt = 0;
 
             image.onerror = () => {
-                image.onerror = null;
-                image.src = this.getIconPath(this.defaultIcon);
+                attempt += 1;
+
+                if (attempt >= candidates.length) {
+                    image.onerror = null;
+                    return;
+                }
+
+                image.src = this.getIconPath(candidates[attempt]);
             };
+
+            image.src = this.getIconPath(candidates[0]);
 
             iconContainer.replaceChildren(image);
         });
+    },
+
+    /**
+     * Turn "Shopping Cart" / "shopping_cart" / "ShoppingCart.svg"
+     * into a Lucide file name ("shopping-cart"). Empty when unset.
+     */
+    normalizeIconName(value) {
+        return String(value || "")
+            .trim()
+            .replace(/\.svg$/i, "")
+            .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
     },
 
     /**
@@ -354,7 +392,7 @@ frappe.haleel.launcher = {
         this.closeProfileMenus();
 
         if (action === "profile") {
-            this.openUserProfile();
+            frappe.haleel.profile.openSettings("profile");
             return;
         }
 
@@ -366,17 +404,6 @@ frappe.haleel.launcher = {
         if (action === "logout") {
             this.logout();
         }
-    },
-
-    openUserProfile() {
-        const user = frappe.session?.user;
-
-        if (!user) {
-            frappe.msgprint("Unable to identify the current user.");
-            return;
-        }
-
-        frappe.set_route("Form", "User", user);
     },
 
     logout() {

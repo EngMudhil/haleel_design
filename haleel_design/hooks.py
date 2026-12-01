@@ -13,6 +13,7 @@ app_license = "mit"
 app_include_js = [
     "/assets/haleel_design/js/haleel_routing.js",
     "/assets/haleel_design/js/haleel_shell.js",
+    "/assets/haleel_design/js/haleel_profile.js",
     "/assets/haleel_design/js/haleel_launcher.js",
     "/assets/haleel_design/js/haleel_navigation.js",
     "/assets/haleel_design/js/haleel_navbar.js",
@@ -153,13 +154,36 @@ role_home_page = {
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+# Cached per-user navigation (api/navigation.py) is cleared whenever
+# something that decides what a user can see changes.
+_clear_navigation = "haleel_design.api.navigation.clear_navigation_cache"
+_clear_navigation_events = {
+    "on_update": _clear_navigation,
+    "on_trash": _clear_navigation,
+    "after_rename": _clear_navigation,
+}
+
+doc_events = {
+    doctype: _clear_navigation_events
+    for doctype in (
+        "Nav Access",
+        "Nav Group",
+        "User",
+        "Role",
+        "Custom DocPerm",
+        "Report",
+        "Page",
+    )
+}
+
+# Non-admins cannot change admin-only desk settings on their own User
+# record (see overrides/user.py).
+doc_events["User"] = {
+    **_clear_navigation_events,
+    "validate": "haleel_design.overrides.user.keep_admin_desk_settings",
+}
+
+clear_cache = _clear_navigation
 
 # Scheduled Tasks
 # ---------------
@@ -263,3 +287,9 @@ role_home_page = {
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+# Session Defaults (default Company) are for administrators only.
+override_whitelisted_methods = {
+    "frappe.core.doctype.session_default_settings.session_default_settings.set_session_default_values": (
+        "haleel_design.overrides.user.set_session_default_values"
+    ),
+}

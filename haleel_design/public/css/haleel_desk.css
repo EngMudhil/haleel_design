@@ -71,6 +71,12 @@
     display: block !important;
 }
 
+/* Leaving the launcher: hide the previous page until Frappe
+   has rendered the new one (see haleel_shell.js awaitContent). */
+#haleel-shell[data-awaiting="page"] #body {
+    visibility: hidden !important;
+}
+
 
 /* =========================================================
    3. REMOVE NATIVE FRAPPE CHROME
@@ -1311,4 +1317,27 @@ a.haleel-navbar-link:focus,
 a.haleel-navbar-dropdown-item:hover,
 a.haleel-navbar-dropdown-item:focus {
     text-decoration: none;
+}
+
+/* Open page inside a dropdown */
+.haleel-navbar-dropdown-item.active {
+    background: #eef2f7;
+    color: #0f172a;
+    font-weight: 600;
+}
+
+/* Profile photo inside the avatar circle */
+.haleel-profile-avatar {
+    overflow: hidden;
+}
+
+.haleel-profile-avatar.has-image {
+    background: #ffffff;
+}
+
+.haleel-profile-avatar-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }

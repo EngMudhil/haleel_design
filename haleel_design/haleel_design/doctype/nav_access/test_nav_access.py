@@ -4,7 +4,7 @@
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from haleel_design.api.navigation import get_navigation
+from haleel_design.api.navigation import clear_navigation_cache, get_navigation
 
 
 def _delete_if_exists(doctype, name):
@@ -34,6 +34,7 @@ class TestGetNavigation(IntegrationTestCase):
 
 	def _cleanup_fixtures(self):
 		frappe.set_user("Administrator")
+		clear_navigation_cache()
 
 		for user in (self.user_a, self.user_b):
 			_delete_if_exists("Nav Access", user)
@@ -231,13 +232,19 @@ class TestGetNavigation(IntegrationTestCase):
 			["Note", "ToDo"],
 		)
 
-	def test_group_only_row_grants_nothing(self):
+	def test_group_only_row_grants_all_visible_items(self):
+		# A row with no Nav Item means "every visible item in this group"
+		# (the Nav Access dialog saves it this way), still filtered by
+		# the user's own permissions.
 		self._grant_access(self.user_a, [], group_only=True)
 
 		with self.set_user(self.user_a):
 			result = get_navigation()
 
-		self.assertEqual(result, [])
+		self.assertEqual(
+			sorted(self._item_destinations(result)),
+			["Note", "ToDo"],
+		)
 
 	def test_empty_selection_no_rows_for_group(self):
 		# Nav Access exists but workspaces empty
@@ -267,6 +274,7 @@ class TestGetNavigation(IntegrationTestCase):
 
 	def test_inactive_nav_group(self):
 		frappe.db.set_value("Nav Group", self.group_name, "is_active", 0)
+		clear_navigation_cache()
 		self._grant_access(self.user_a, ["_Haleel Item ToDo"])
 
 		with self.set_user(self.user_a):

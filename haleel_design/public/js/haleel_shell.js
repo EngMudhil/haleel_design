@@ -58,6 +58,11 @@ frappe.haleel.shell = {
             body
         };
 
+        // A new page was put on screen by Frappe: content is current.
+        $(document).on("page-change", () => {
+            this.contentReady();
+        });
+
         this.initialized = true;
 
         console.info("[Haleel] Persistent shell created.");
@@ -90,8 +95,50 @@ frappe.haleel.shell = {
 
         if (!shell) return;
 
+        const comingFromLauncher = shell.dataset.view !== "workspace";
+
         shell.dataset.view = "workspace";
         launcher.hidden = true;
         workspace.hidden = false;
+
+        // Leaving the launcher while Frappe is still loading the new
+        // page (e.g. a form fetching its document): the page on screen
+        // is still Frappe's own home page, hidden behind the launcher.
+        // Keep it invisible until Frappe shows the new page.
+        if (comingFromLauncher && this.isShowingStalePage()) {
+            this.awaitContent();
+        }
+    },
+
+    isShowingStalePage() {
+        const page = frappe.container?.page;
+
+        if (!page) return true;
+
+        try {
+            return page._route !== frappe.router.get_sub_path();
+        } catch (error) {
+            return false;
+        }
+    },
+
+    awaitContent() {
+        const { shell } = this.elements;
+
+        shell.dataset.awaiting = "page";
+
+        // Never stay blank: a route Frappe cannot render
+        // ("Page not found") does not change the page.
+        clearTimeout(this.awaitTimer);
+        this.awaitTimer = setTimeout(() => this.contentReady(), 4000);
+    },
+
+    contentReady() {
+        const { shell } = this.elements;
+
+        if (!shell) return;
+
+        clearTimeout(this.awaitTimer);
+        delete shell.dataset.awaiting;
     }
 };
