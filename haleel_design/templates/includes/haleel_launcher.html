@@ -25,11 +25,11 @@
                 aria-expanded="false"
             >
                 <span class="haleel-profile-avatar">
-                    {{ user_name[:1] | upper }}
+                    {{ (user_name or "")[:1] | upper | e }}
                 </span>
 
                 <span class="haleel-profile-name">
-                    {{ user_name }}
+                    {{ user_name | e }}
                 </span>
 
                 <span class="haleel-profile-arrow">▾</span>
@@ -39,7 +39,7 @@
 
                 <div class="haleel-profile-menu-heading">
                     <span class="haleel-profile-menu-name">
-                        {{ user_name }}
+                        {{ user_name | e }}
                     </span>
 
                     <span class="haleel-profile-menu-caption">
@@ -87,7 +87,7 @@
     <section class="haleel-launcher-welcome">
 
         <h1 class="haleel-launcher-title">
-            Welcome, {{ user_name }}!
+            Welcome, {{ user_name | e }}!
         </h1>
 
         <p class="haleel-launcher-description">
@@ -112,16 +112,16 @@
                 <button
                     type="button"
                     class="haleel-application-card"
-                    data-application="{{ application.name }}"
-                    aria-label="Open {{ application.title }}"
+                    data-application="{{ application.name | e }}"
+                    aria-label="Open {{ application.title | e }}"
                 >
 
                     <span class="haleel-application-card-icon">
-                        {{ application.icon or "▦" }}
+                        {{ (application.icon or "▦") | e }}
                     </span>
 
                     <span class="haleel-application-card-title">
-                        {{ application.title }}
+                        {{ application.title | e }}
                     </span>
 
                 </button>
