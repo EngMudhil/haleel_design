@@ -11,6 +11,7 @@ app_license = "mit"
 # ONLY load the desk files for the app
 
 app_include_js = [
+    "/assets/haleel_design/js/haleel_routing.js",
     "/assets/haleel_design/js/haleel_shell.js",
     "/assets/haleel_design/js/haleel_launcher.js",
     "/assets/haleel_design/js/haleel_navigation.js",

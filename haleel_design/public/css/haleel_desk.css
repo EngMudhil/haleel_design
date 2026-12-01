@@ -1299,3 +1299,16 @@
 }
 
 /* Workspace theme and native component styles are loaded separately. */
+
+/* Navbar links are real anchors (/desk/... hrefs) */
+a.haleel-navbar-link,
+a.haleel-navbar-dropdown-item {
+    text-decoration: none;
+}
+
+a.haleel-navbar-link:hover,
+a.haleel-navbar-link:focus,
+a.haleel-navbar-dropdown-item:hover,
+a.haleel-navbar-dropdown-item:focus {
+    text-decoration: none;
+}

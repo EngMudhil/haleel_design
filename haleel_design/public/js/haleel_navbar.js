@@ -131,20 +131,49 @@ frappe.haleel.navbar = {
     // =========================================
 
     createNavigationLink(item) {
-        const button = this.createElement(
-            "button",
+        const link = this.createRouteLink(
             "haleel-navbar-link",
-            item.label
+            item.label,
+            item.route
         );
 
-        button.type = "button";
-        button.dataset.route = JSON.stringify(item.route || []);
+        link.dataset.route = JSON.stringify(item.route || []);
 
-        button.addEventListener("click", () => {
-            this.navigate(item.route);
+        return link;
+    },
+
+    // =========================================
+    // ROUTE LINK
+    // Real <a href="/desk/..."> so the URL shows on hover and
+    // Ctrl/Cmd/middle-click opens a new tab. A plain click is
+    // routed through Frappe without a page reload.
+    // =========================================
+
+    createRouteLink(className, label, route) {
+        const link = this.createElement("a", className, label);
+
+        link.href = frappe.haleel.routing
+            ? frappe.haleel.routing.urlFor(route)
+            : "#";
+
+        link.addEventListener("click", (event) => {
+            if (
+                event.button !== 0 ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.altKey
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            this.navigate(route);
         });
 
-        return button;
+        return link;
     },
 
     // =========================================
@@ -188,18 +217,11 @@ frappe.haleel.navbar = {
 
         (item.items || []).forEach((report) => {
 
-            const link = this.createElement(
-                "button",
+            const link = this.createRouteLink(
                 "haleel-navbar-dropdown-item",
-                report.label
+                report.label,
+                report.route
             );
-
-            link.type = "button";
-
-            link.addEventListener("click", () => {
-                this.closeDropdowns();
-                this.navigate(report.route);
-            });
 
             menu.appendChild(link);
 
