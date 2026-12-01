@@ -24,7 +24,35 @@ frappe.haleel.navbar = {
 
     elements: {},
 
+    // Top-level entries in navbar order: { item, element }.
+    entries: [],
+
+    resizeObserver: null,
+
+    eventsRegistered: false,
+
     initialize() {
+        if (this.eventsRegistered) return;
+
+        // Close menus on a click elsewhere or on Escape.
+        document.addEventListener("click", (event) => {
+            if (
+                !event.target.closest?.(
+                    ".haleel-navbar-dropdown, .haleel-navbar-profile"
+                )
+            ) {
+                this.closeDropdowns();
+            }
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                this.closeDropdowns();
+            }
+        });
+
+        this.eventsRegistered = true;
+
         console.info("[Haleel] Navbar module initialized.");
     },
 
@@ -81,28 +109,26 @@ frappe.haleel.navbar = {
             "Application navigation"
         );
 
-        data.navigation.forEach((item) => {
+        this.entries = data.navigation.map((item) => {
+            const element = item.type === "dropdown"
+                ? this.createDropdown(item)
+                : this.createNavigationLink(item);
 
-            if (item.type === "dropdown") {
-                navigation.appendChild(
-                    this.createReportsDropdown(item)
-                );
-                return;
-            }
+            navigation.appendChild(element);
 
-            navigation.appendChild(
-                this.createNavigationLink(item)
-            );
-
+            return { item, element };
         });
 
-        bar.appendChild(navigation);
-
-        // FLEXIBLE SPACE
-
-        bar.appendChild(
-            this.createElement("div", "haleel-navbar-spacer")
+        // Holds whatever does not fit (see fitLinks).
+        const more = this.createDropdown(
+            { label: __("More"), items: [] },
+            "haleel-navbar-more"
         );
+
+        more.hidden = true;
+        navigation.appendChild(more);
+
+        bar.appendChild(navigation);
 
         // USER PROFILE
 
@@ -113,8 +139,13 @@ frappe.haleel.navbar = {
         this.elements = {
             container,
             bar,
-            navigation
+            navigation,
+            more,
+            moreMenu: more.querySelector(".haleel-navbar-dropdown-menu")
         };
+
+        this.watchWidth();
+        this.fitLinks();
 
         this.setActiveRoute(
             frappe.router?.current_route || []
@@ -177,13 +208,102 @@ frappe.haleel.navbar = {
     },
 
     // =========================================
-    // REPORTS DROPDOWN
+    // "MORE" MENU
+    // Links that do not fit on one line move into "More",
+    // starting from the right. Re-checked whenever the navbar
+    // changes width.
     // =========================================
 
-    createReportsDropdown(item) {
+    watchWidth() {
+        this.resizeObserver?.disconnect();
+
+        if (typeof ResizeObserver !== "function") return;
+
+        let frame = null;
+
+        this.resizeObserver = new ResizeObserver(() => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => this.fitLinks());
+        });
+
+        this.resizeObserver.observe(this.elements.bar);
+
+        // Widths change once the web font has loaded.
+        document.fonts?.ready?.then(() => this.fitLinks());
+    },
+
+    fitLinks() {
+        const { navigation, more, moreMenu } = this.elements;
+
+        if (!navigation || !more || !moreMenu) return;
+
+        const overflows = () =>
+            navigation.scrollWidth > navigation.clientWidth + 1;
+
+        // Start with everything visible.
+        this.entries.forEach(({ element }) => {
+            element.hidden = false;
+        });
+
+        more.hidden = true;
+        moreMenu.replaceChildren();
+
+        if (!overflows()) return;
+
+        more.hidden = false;
+
+        const moved = [];
+
+        for (let index = this.entries.length - 1; index >= 0; index--) {
+            if (!overflows()) break;
+
+            this.entries[index].element.hidden = true;
+            moved.unshift(this.entries[index].item);
+        }
+
+        moved.forEach((item) => {
+            if (item.type !== "dropdown") {
+                moreMenu.appendChild(this.createMenuLink(item));
+                return;
+            }
+
+            // A dropdown inside More: its title, then its items.
+            moreMenu.appendChild(
+                this.createElement(
+                    "div",
+                    "haleel-navbar-menu-label",
+                    item.label || __("Reports")
+                )
+            );
+
+            (item.items || []).forEach((child) => {
+                moreMenu.appendChild(this.createMenuLink(child));
+            });
+        });
+
+        this.setActiveRoute(frappe.router?.current_route || []);
+    },
+
+    createMenuLink(item) {
+        const link = this.createRouteLink(
+            "haleel-navbar-dropdown-item",
+            item.label,
+            item.route
+        );
+
+        link.dataset.route = JSON.stringify(item.route || []);
+
+        return link;
+    },
+
+    // =========================================
+    // DROPDOWN (Reports, custom groups, More)
+    // =========================================
+
+    createDropdown(item, extraClass = "") {
         const wrapper = this.createElement(
             "div",
-            "haleel-navbar-dropdown"
+            `haleel-navbar-dropdown ${extraClass}`.trim()
         );
 
         const trigger = this.createElement(
@@ -200,10 +320,9 @@ frappe.haleel.navbar = {
             item.label || "Reports"
         );
 
-        const arrow = this.createElement(
-            "span",
-            "haleel-navbar-dropdown-arrow",
-            "▾"
+        const arrow = frappe.haleel.icon(
+            "chevron-down",
+            "haleel-navbar-dropdown-arrow"
         );
 
         trigger.append(label, arrow);
@@ -215,18 +334,8 @@ frappe.haleel.navbar = {
 
         menu.hidden = true;
 
-        (item.items || []).forEach((report) => {
-
-            const link = this.createRouteLink(
-                "haleel-navbar-dropdown-item",
-                report.label,
-                report.route
-            );
-
-            link.dataset.route = JSON.stringify(report.route || []);
-
-            menu.appendChild(link);
-
+        (item.items || []).forEach((child) => {
+            menu.appendChild(this.createMenuLink(child));
         });
 
         trigger.addEventListener("click", (event) => {
@@ -297,10 +406,9 @@ frappe.haleel.navbar = {
             fullName
         );
 
-        const arrow = this.createElement(
-            "span",
-            "haleel-profile-arrow",
-            "▾"
+        const arrow = frappe.haleel.icon(
+            "chevron-down",
+            "haleel-profile-arrow"
         );
 
         trigger.append(avatar, name, arrow);
@@ -347,7 +455,7 @@ frappe.haleel.navbar = {
 
         menu.appendChild(
             this.createProfileMenuItem(
-                "♙",
+                "user-round-cog",
                 "My Profile & Settings",
                 "profile"
             )
@@ -357,7 +465,7 @@ frappe.haleel.navbar = {
 
         menu.appendChild(
             this.createProfileMenuItem(
-                "♧",
+                "key-round",
                 "Change Password",
                 "password"
             )
@@ -374,7 +482,7 @@ frappe.haleel.navbar = {
 
         menu.appendChild(
             this.createProfileMenuItem(
-                "↪",
+                "log-out",
                 "Log Out",
                 "logout",
                 true
@@ -436,9 +544,10 @@ frappe.haleel.navbar = {
 
         const iconElement = this.createElement(
             "span",
-            "haleel-profile-menu-icon",
-            icon
+            "haleel-profile-menu-icon"
         );
+
+        iconElement.appendChild(frappe.haleel.icon(icon));
 
         const labelElement = this.createElement(
             "span",

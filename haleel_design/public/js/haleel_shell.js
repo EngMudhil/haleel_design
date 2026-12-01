@@ -5,6 +5,23 @@
 
 frappe.provide("frappe.haleel");
 
+/**
+ * Lucide icon from /assets/haleel_design/icons, coloured with the
+ * text colour (see .haleel-icon in haleel_desk.css).
+ */
+frappe.haleel.icon = function (name, className = "") {
+    const element = document.createElement("span");
+
+    element.className = `haleel-icon ${className}`.trim();
+    element.setAttribute("aria-hidden", "true");
+    element.style.setProperty(
+        "--haleel-icon",
+        `url("/assets/haleel_design/icons/${name}.svg")`
+    );
+
+    return element;
+};
+
 frappe.haleel.shell = {
     initialized: false,
     elements: {},

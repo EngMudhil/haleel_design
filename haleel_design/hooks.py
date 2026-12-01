@@ -21,12 +21,10 @@ app_include_js = [
 ]
 
 
-# Inject CSS to hide Frappe BEFORE it renders
+# Theme variables first, then the styles that use them.
 app_include_css = [
-    "/assets/haleel_design/css/tailwind.bundle.css",
-    "/assets/haleel_design/css/haleel_desk.css",
     "/assets/haleel_design/css/haleel_theme.css",
-    "/assets/haleel_design/css/haleel_components.css",
+    "/assets/haleel_design/css/haleel_desk.css",
 ]
 
 # NO website includes needed because we don't use /home anymore

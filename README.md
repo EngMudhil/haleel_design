@@ -24,7 +24,7 @@ It introduces a custom launcher and configurable application navigation while pr
 | Frappe Framework | Application framework |
 | Python | Backend development |
 | JavaScript | Frontend behavior and navigation |
-| Tailwind CSS | Styling |
+| CSS (theme variables) | Styling |
 | Lucide | Icon assets |
 | Phosphor | Additional icon assets |
 
@@ -105,7 +105,6 @@ haleel_design/
 ├── license.txt
 ├── package.json
 ├── pyproject.toml
-├── tailwind.config.js
 └── README.md
 ```
 
@@ -127,17 +126,14 @@ cd apps/haleel_design
 pre-commit install
 ```
 
-### Build CSS
+### Styling
 
-```bash
-yarn build:css
-```
+Plain CSS, no build step:
 
-### Watch CSS during development
+- `haleel_design/public/css/haleel_theme.css` — every colour, font, size and shadow (light and dark mode).
+- `haleel_design/public/css/haleel_desk.css` — layout and components; reads only the theme variables.
 
-```bash
-yarn watch:css
-```
+After editing, hard-refresh the browser (Ctrl+Shift+R).
 
 ### Code Quality Tools
 
