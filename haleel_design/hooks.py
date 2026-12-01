@@ -309,3 +309,6 @@ for _doctype in ("Company", "Global Defaults"):
 
 # Brand panel and colours on Frappe's /login page (see login.py).
 update_website_context = "haleel_design.login.update_website_context"
+
+# New sites start with ready-made applications (see default_apps.py).
+after_install = "haleel_design.default_apps.after_install"

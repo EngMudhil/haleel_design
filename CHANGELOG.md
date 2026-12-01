@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1 — 2026-12
+
+- New sites start with ready-made applications (Selling, Buying, Stock, Accounting, Point of Sale, Settings); admins can add them from the empty launcher on existing sites.
+- Empty launcher explains what to do (admins: add defaults or create your own).
+- Haleel stays out of the way during Frappe's Setup Wizard on a new site.
+- Faster navigation: application navbars are prefetched, Back/Forward in the same app no longer redraws the navbar, lighter permission checks.
+
 ## 2.0.0 — 2026-12
 
 A rebuild of the Haleel Desk experience on Frappe 16.

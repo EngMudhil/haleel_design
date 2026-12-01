@@ -6,7 +6,7 @@ from frappe import _
 # users or permissions change (see hooks.py), and expires after
 # CACHE_TTL seconds as a safety net for changes no hook sees.
 CACHE_PREFIX = "haleel_navigation::"
-CACHE_TTL = 300
+CACHE_TTL = 3600
 
 REPORTS_LABEL = "Reports"
 
@@ -28,13 +28,21 @@ def clear_navigation_cache(*args, **kwargs):
     frappe.cache.delete_keys(CACHE_PREFIX)
 
 
-def _has_required_roles(doc, user):
+def _required_roles(parenttype, name):
+    """Roles allowed on a Report / Page (its "Roles" table), without
+    loading the whole document."""
+    return set(
+        frappe.get_all(
+            "Has Role",
+            filters={"parenttype": parenttype, "parent": name},
+            pluck="role",
+        )
+    )
+
+
+def _has_required_roles(parenttype, name, user):
     """Check whether the user has at least one required role."""
-    required_roles = {
-        row.get("role")
-        for row in (doc.get("roles") or [])
-        if row.get("role")
-    }
+    required_roles = _required_roles(parenttype, name)
 
     if not required_roles:
         return True
@@ -124,16 +132,14 @@ def _make_route(item_type, destination, user, is_administrator=False):
         return ["List", destination]
 
     if item_type == "report":
-        if not frappe.db.exists("Report", destination):
+        ref_doctype = frappe.db.get_value("Report", destination, "ref_doctype")
+
+        if ref_doctype is None and not frappe.db.exists("Report", destination):
             return None
 
-        report = frappe.get_doc("Report", destination)
-
         if not is_administrator:
-            if not _has_required_roles(report, user):
+            if not _has_required_roles("Report", destination, user):
                 return None
-
-            ref_doctype = report.get("ref_doctype")
 
             if ref_doctype and not frappe.has_permission(
                 ref_doctype, "read", user=user
@@ -146,10 +152,8 @@ def _make_route(item_type, destination, user, is_administrator=False):
         if not frappe.db.exists("Page", destination):
             return None
 
-        page = frappe.get_doc("Page", destination)
-
         if not is_administrator:
-            if not _has_required_roles(page, user):
+            if not _has_required_roles("Page", destination, user):
                 return None
 
         return [destination]
@@ -390,6 +394,21 @@ def get_application_navigation(application, silent=0):
         _("You do not have access to this application."),
         frappe.PermissionError,
     )
+
+
+@frappe.whitelist()
+def get_application_navigations():
+    """Navigation for every application of the user, in one request.
+
+    The launcher prefetches this so opening an app needs no round trip.
+    """
+    user = _require_logged_in_user()
+
+    return {
+        group["name"]: _application_payload(group)
+        for group in _get_accessible_groups(user)
+        if group.get("items")
+    }
 
 
 @frappe.whitelist()

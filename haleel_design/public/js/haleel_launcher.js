@@ -128,6 +128,9 @@ frappe.haleel.launcher = {
                 frappe.haleel.branding?.refresh();
 
                 this.mountHeaderActions();
+
+                // Load every app's navbar now, so opening one is instant.
+                frappe.haleel.navigation?.prefetchApplications?.();
             },
 
             error: (error) => {
@@ -362,6 +365,15 @@ frappe.haleel.launcher = {
                 return;
             }
 
+            const launcherAction = event.target.closest(
+                "[data-launcher-action='default-apps']"
+            );
+
+            if (launcherAction && container.contains(launcherAction)) {
+                this.addDefaultApplications(launcherAction);
+                return;
+            }
+
             const profileAction = event.target.closest(
                 "[data-profile-action]"
             );
@@ -499,6 +511,35 @@ frappe.haleel.launcher = {
 
         navigation.openGroup({
             name: applicationName
+        });
+    },
+
+    /**
+     * Empty launcher (admins): create the ready-made applications, then
+     * reload the launcher to show them.
+     */
+    addDefaultApplications(button) {
+        button.disabled = true;
+
+        frappe.call({
+            method: "haleel_design.default_apps.add_default_applications",
+            freeze: true,
+            freeze_message: __("Creating applications..."),
+
+            callback: ({ message }) => {
+                if (message?.length) {
+                    frappe.show_alert({
+                        message: __("Added: {0}", [message.join(", ")]),
+                        indicator: "green"
+                    });
+                }
+
+                this.loadLauncher();
+            },
+
+            error: () => {
+                button.disabled = false;
+            }
         });
     },
 

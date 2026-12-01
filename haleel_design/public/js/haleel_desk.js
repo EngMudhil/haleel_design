@@ -32,6 +32,18 @@ frappe.haleel.desk = {
             return;
         }
 
+        // A new site runs Frappe's Setup Wizard first. There are no apps to
+        // launch yet, so Haleel stays out of the way and lets the wizard use
+        // the whole page; it takes over on the next load after setup.
+        const setupComplete =
+            frappe.boot.setup_complete ?? frappe.boot.sysdefaults?.setup_complete;
+
+        if (!setupComplete) {
+            document.documentElement.classList.add("haleel-setup-pending");
+            console.info("[Haleel] Setup not complete: Haleel shell disabled.");
+            return;
+        }
+
         if (!frappe.haleel.shell?.initialize()) {
             console.error("[Haleel] Unable to initialize shell.");
             return;
