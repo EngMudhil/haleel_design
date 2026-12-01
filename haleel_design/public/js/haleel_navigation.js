@@ -58,12 +58,24 @@ frappe.haleel.navigation = {
     // =========================================
 
     openGroup(application) {
-        if (!application?.name || this.loading) return;
-
-        this.loading = true;
+        if (!application?.name) return;
 
         // Invalidate outstanding route-to-application lookups.
         this.routeRequest++;
+
+        // Already known (prefetched after the launcher loads, or opened
+        // before): open straight away, refresh quietly in the background.
+        const cached = this.applicationCache[application.name];
+
+        if (cached) {
+            this.openWithData(cached);
+            this.refreshApplication(application.name);
+            return;
+        }
+
+        if (this.loading) return;
+
+        this.loading = true;
 
         frappe.call({
             method: "haleel_design.api.navigation.get_application_navigation",
@@ -88,59 +100,8 @@ frappe.haleel.navigation = {
                     return;
                 }
 
-                const previousApplication = this.activeApplication;
-
-                // Cache application navigation.
                 this.applicationCache[data.application] = data;
-
-                const currentRoute = Array.isArray(
-                    frappe.router?.current_route
-                )
-                    ? [...frappe.router.current_route]
-                    : [];
-
-                // Destination already open.
-                if (
-                    Array.isArray(data.landing_route) &&
-                    data.landing_route.length &&
-                    this.routesEqual(currentRoute, data.landing_route)
-                ) {
-                    const switchingApplication =
-                        previousApplication !== data.application;
-
-                    this.activateApplication(data);
-
-                    // Create a distinct history entry when switching
-                    // applications without changing the URL.
-                    this.saveApplicationContext(
-                        data.application,
-                        switchingApplication
-                    );
-
-                    this.updateActiveRoute(currentRoute);
-
-                    return;
-                }
-
-                // No landing route configured.
-                if (
-                    !Array.isArray(data.landing_route) ||
-                    !data.landing_route.length
-                ) {
-                    this.activateApplication(data);
-
-                    this.saveApplicationContext(data.application);
-
-                    return;
-                }
-
-                // Keep native content hidden during route transition.
-                frappe.haleel.shell.showLoading();
-
-                // Tell the route handler which application was selected.
-                this.pendingApplication = data.application;
-
-                frappe.set_route(...data.landing_route);
+                this.openWithData(data);
             },
 
             error: (error) => {
@@ -158,18 +119,132 @@ frappe.haleel.navigation = {
         });
     },
 
+    /**
+     * Show an application whose navigation is known: activate it in
+     * place, or go to its landing page.
+     */
+    openWithData(data) {
+        const previousApplication = this.activeApplication;
+
+        const currentRoute = Array.isArray(
+            frappe.router?.current_route
+        )
+            ? [...frappe.router.current_route]
+            : [];
+
+        // Destination already open.
+        if (
+            Array.isArray(data.landing_route) &&
+            data.landing_route.length &&
+            this.routesEqual(currentRoute, data.landing_route)
+        ) {
+            const switchingApplication =
+                previousApplication !== data.application;
+
+            this.activateApplication(data);
+
+            // Create a distinct history entry when switching
+            // applications without changing the URL.
+            this.saveApplicationContext(
+                data.application,
+                switchingApplication
+            );
+
+            this.updateActiveRoute(currentRoute);
+
+            return;
+        }
+
+        // No landing route configured.
+        if (
+            !Array.isArray(data.landing_route) ||
+            !data.landing_route.length
+        ) {
+            this.activateApplication(data);
+
+            this.saveApplicationContext(data.application);
+
+            return;
+        }
+
+        // Keep native content hidden during route transition.
+        frappe.haleel.shell.showLoading();
+
+        // Tell the route handler which application was selected.
+        this.pendingApplication = data.application;
+
+        frappe.set_route(...data.landing_route);
+    },
+
+    /**
+     * Fetch every application's navigation in one request, so opening an
+     * app from the launcher needs no server round trip.
+     */
+    prefetchApplications() {
+        frappe.call({
+            method: "haleel_design.api.navigation.get_application_navigations",
+            callback: ({ message }) => {
+                Object.values(message || {}).forEach((data) => {
+                    if (data?.application) {
+                        this.applicationCache[data.application] = data;
+                    }
+                });
+            },
+            error: () => {}
+        });
+    },
+
+    /**
+     * Quietly re-fetch one application's navigation; redraw the navbar only
+     * if it changed (e.g. an admin edited the Nav Group meanwhile).
+     */
+    refreshApplication(name) {
+        frappe.call({
+            method: "haleel_design.api.navigation.get_application_navigation",
+            args: { application: name, silent: 1 },
+            callback: ({ message }) => {
+                if (!message?.application) {
+                    delete this.applicationCache[name];
+                    return;
+                }
+
+                const before = JSON.stringify(this.applicationCache[name] || null);
+
+                if (before === JSON.stringify(message)) return;
+
+                this.applicationCache[name] = message;
+
+                if (this.activeApplication === name) {
+                    this.activateApplication(message);
+                    this.updateActiveRoute(frappe.router?.current_route || []);
+                }
+            },
+            error: () => {}
+        });
+    },
+
     // =========================================
     // ACTIVATE APPLICATION
     // =========================================
 
     activateApplication(data) {
+        // Same application and the navbar already shows exactly this data
+        // (e.g. Back/Forward inside one app): keep it, don't rebuild it.
+        const alreadyShown =
+            this.activeApplication === data.application &&
+            frappe.haleel.navbar?.currentData === data &&
+            !!document.querySelector("#haleel-navigation .haleel-navbar");
+
         this.activeApplication = data.application;
         this.navigationData = data;
 
         this.applicationCache[data.application] = data;
 
         this.showWorkspace();
-        this.renderNavigation();
+
+        if (!alreadyShown) {
+            this.renderNavigation();
+        }
     },
 
     // =========================================
