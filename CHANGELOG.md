@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Applications (Nav Group) and App Access (Nav Access) keep a change history: each form shows who changed what and the old value.
+
 ## 2.0.1 — 2026-12
 
 - New sites start with ready-made applications (Selling, Buying, Stock, Accounting, Point of Sale, Settings); admins can add them from the empty launcher on existing sites.
